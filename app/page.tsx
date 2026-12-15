@@ -2,6 +2,16 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { normalizarTexto, trechoDaLetra } from "@/lib/texto";
+import {
+  alternarFavorito,
+  alternarListaGira,
+  lerCacheBiblioteca,
+  lerFavoritos,
+  lerListaGira,
+  limparListaGira,
+  moverNaListaGira,
+  salvarCacheBiblioteca,
+} from "@/lib/biblioteca-local";
 
 export default function Home() {
   const [pontos, setPontos] = useState<any[]>([]);
@@ -19,6 +29,10 @@ export default function Home() {
   const [extraMsg, setExtraMsg] = useState("");
   const [novaSugestao, setNovaSugestao] = useState({ titulo: "", linha: "", letra: "", link_spotify: "", sugerido_por: "" });
   const [enviando, setEnviando] = useState(false);
+  const [favoritos, setFavoritos] = useState<string[]>([]);
+  const [listaGira, setListaGira] = useState<string[]>([]);
+  const [vista, setVista] = useState<"todos" | "favoritos" | "lista">("todos");
+  const [avisoOffline, setAvisoOffline] = useState("");
 
   async function inicializar() {
     setCarregando(true);
@@ -29,15 +43,27 @@ export default function Home() {
     ]);
 
     if (erroPontos || erroLinhas) {
-      setErroCarregar("Não consegui carregar a biblioteca agora. Confira sua internet e tente de novo.");
+      const cache = lerCacheBiblioteca();
+      if (cache && cache.pontos.length > 0) {
+        setPontos(cache.pontos);
+        setLinhas(cache.linhas);
+        const quando = new Date(cache.salvoEm).toLocaleString("pt-BR");
+        setAvisoOffline(`Sem internet agora. Mostrando a biblioteca salva neste aparelho em ${quando}.`);
+      } else {
+        setErroCarregar("Não consegui carregar a biblioteca agora. Confira sua internet e tente de novo.");
+      }
     } else {
       setPontos(pts || []);
       setLinhas(lns || []);
+      setAvisoOffline("");
+      salvarCacheBiblioteca(pts || [], lns || []);
     }
     setCarregando(false);
   }
 
   useEffect(() => {
+    setFavoritos(lerFavoritos());
+    setListaGira(lerListaGira());
     inicializar();
 
     // Conta no maximo uma visita por sessao do navegador.
@@ -96,6 +122,9 @@ export default function Home() {
   const termoBusca = normalizarTexto(busca);
   const filtrados = pontos
     .filter(p => (
+      (vista === "todos" ||
+        (vista === "favoritos" && favoritos.includes(p.slug)) ||
+        (vista === "lista" && listaGira.includes(p.slug))) &&
       (filtroLinha === "TODOS" || p.linha === filtroLinha) &&
       (!termoBusca ||
         normalizarTexto(p.titulo || "").includes(termoBusca) ||
@@ -103,6 +132,9 @@ export default function Home() {
         normalizarTexto(p.letra || "").includes(termoBusca))
     ))
     .sort((a, b) => {
+      if (vista === "lista" && !termoBusca) {
+        return listaGira.indexOf(a.slug) - listaGira.indexOf(b.slug);
+      }
       if (!termoBusca) return 0;
       const peso = (p: any) =>
         normalizarTexto(p.titulo || "").includes(termoBusca) ? 0 :
@@ -135,10 +167,27 @@ export default function Home() {
                  {linhas.map(l => <option key={l.id} value={l.nome}>{l.nome}</option>)}
                </select>
             </div>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
+              <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
+              <button onClick={() => setVista("lista")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
+              {listaGira.length > 0 && (
+                <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white">▶ Modo gira</a>
+              )}
+            </div>
          </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 mt-6 grid gap-2">
+        {avisoOffline && (
+          <p className="text-center text-amber-300 text-xs bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-3">{avisoOffline}</p>
+        )}
+        {vista === "lista" && listaGira.length > 0 && (
+          <div className="flex justify-between items-center px-1 py-2">
+            <p className="text-slate-400 text-xs">Ordem da gira. Use as setas para ajustar.</p>
+            <button onClick={() => setListaGira(limparListaGira())} className="text-red-400 text-[9px] font-black uppercase">Limpar lista</button>
+          </div>
+        )}
         {carregando && (
           <p className="text-center text-slate-400 text-sm py-16 animate-pulse">Carregando a biblioteca...</p>
         )}
@@ -149,22 +198,43 @@ export default function Home() {
           </div>
         )}
         {!carregando && !erroCarregar && filtrados.length === 0 && (
-          <p className="text-center text-slate-400 text-sm py-16">Nenhum ponto encontrado para essa busca.</p>
+          <p className="text-center text-slate-400 text-sm py-16">
+            {vista === "favoritos" ? "Nenhum favorito ainda. Toque na estrela de um ponto para guardar aqui." :
+             vista === "lista" ? "Sua lista da gira está vazia. Toque em + Gira nos pontos do trabalho." :
+             "Nenhum ponto encontrado para essa busca."}
+          </p>
         )}
         {!carregando && !erroCarregar && filtrados.map(p => (
-          <button key={p.id} onClick={() => setPontoAberto(p)} className="group bg-white/[0.02] border border-white/5 p-4 rounded-2xl text-left hover:bg-white/[0.04] transition-all flex justify-between items-center">
-            <div>
+          <div key={p.id} className="group bg-white/[0.02] border border-white/5 p-4 rounded-2xl hover:bg-white/[0.04] transition-all flex justify-between items-center gap-3">
+            <button onClick={() => setPontoAberto(p)} className="flex-1 text-left min-w-0">
               <span className="text-indigo-500 text-[7px] font-black uppercase block mb-1">{p.linha}</span>
               <h3 className="font-bold text-slate-100 text-[15px]">{p.titulo}</h3>
               {termoBusca && trechoDaLetra(p.letra || "", busca) && (
                 <p className="text-slate-400 text-xs italic mt-1">“{trechoDaLetra(p.letra || "", busca)}”</p>
               )}
-            </div>
+            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {vista === "lista" && (
+                <>
+                  <button aria-label="Subir na lista" onClick={() => setListaGira(moverNaListaGira(p.slug, -1))} className="text-slate-400 px-1">↑</button>
+                  <button aria-label="Descer na lista" onClick={() => setListaGira(moverNaListaGira(p.slug, 1))} className="text-slate-400 px-1">↓</button>
+                </>
+              )}
+              <button
+                aria-label={favoritos.includes(p.slug) ? "Remover dos favoritos" : "Favoritar"}
+                onClick={() => setFavoritos(alternarFavorito(p.slug))}
+                className={`text-lg leading-none ${favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600"}`}
+              >★</button>
+              <button
+                onClick={() => setListaGira(alternarListaGira(p.slug))}
+                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase ${listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
+              >{listaGira.includes(p.slug) ? "Na gira ✓" : "+ Gira"}</button>
             <div className="flex gap-2.5">
               {p.link_youtube && <svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg>}
               {p.link_spotify && <svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg>}
             </div>
-          </button>
+            </div>
+          </div>
         ))}
       </main>
 
