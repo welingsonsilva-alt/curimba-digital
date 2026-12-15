@@ -5,6 +5,7 @@ import { normalizarTexto, trechoDaLetra } from "@/lib/texto";
 import GravadorAudio from "@/components/GravadorAudio";
 import { enviarAudioSugerido, urlPublicaAudio } from "@/lib/audio";
 import { urlEmbedSpotify, urlEmbedYoutube } from "@/lib/embeds";
+import { enviarBiblioteca, sincronizarBiblioteca } from "@/lib/sincronizacao";
 import {
   alternarFavorito,
   alternarListaGira,
@@ -69,6 +70,12 @@ export default function Home() {
   useEffect(() => {
     setFavoritos(lerFavoritos());
     setListaGira(lerListaGira());
+    sincronizarBiblioteca().then((resultado) => {
+      if (resultado) {
+        setFavoritos(resultado.favoritos);
+        setListaGira(resultado.listaGira);
+      }
+    });
     inicializar();
 
     // Conta no maximo uma visita por sessao do navegador.
@@ -173,6 +180,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex gap-2">
+                <a href="/conta" className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Conta</a>
                 <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
                 <button onClick={() => { setErroEnvio(""); setMostrarSugestao(true); }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20">Indicar Ponto +</button>
               </div>
@@ -208,7 +216,11 @@ export default function Home() {
         {vista === "lista" && listaGira.length > 0 && (
           <div className="flex justify-between items-center px-1 py-2">
             <p className="text-slate-400 text-xs">Ordem da gira. Use as setas para ajustar.</p>
-            <button onClick={() => setListaGira(limparListaGira())} className="text-red-400 text-[9px] font-black uppercase">Limpar lista</button>
+            <button onClick={() => {
+              const proximos = limparListaGira();
+              setListaGira(proximos);
+              enviarBiblioteca(favoritos, proximos);
+            }} className="text-red-400 text-[9px] font-black uppercase">Limpar lista</button>
           </div>
         )}
         {carregando && (
@@ -239,17 +251,33 @@ export default function Home() {
             <div className="flex items-center gap-2 shrink-0">
               {vista === "lista" && (
                 <>
-                  <button aria-label="Subir na lista" onClick={() => setListaGira(moverNaListaGira(p.slug || "", -1))} className="text-slate-400 px-1">↑</button>
-                  <button aria-label="Descer na lista" onClick={() => setListaGira(moverNaListaGira(p.slug || "", 1))} className="text-slate-400 px-1">↓</button>
+                  <button aria-label="Subir na lista" onClick={() => {
+                    const proximos = moverNaListaGira(p.slug || "", -1);
+                    setListaGira(proximos);
+                    enviarBiblioteca(favoritos, proximos);
+                  }} className="text-slate-400 px-1">↑</button>
+                  <button aria-label="Descer na lista" onClick={() => {
+                    const proximos = moverNaListaGira(p.slug || "", 1);
+                    setListaGira(proximos);
+                    enviarBiblioteca(favoritos, proximos);
+                  }} className="text-slate-400 px-1">↓</button>
                 </>
               )}
               <button
                 aria-label={p.slug !== undefined && favoritos.includes(p.slug) ? "Remover dos favoritos" : "Favoritar"}
-                onClick={() => setFavoritos(alternarFavorito(p.slug || ""))}
+                onClick={() => {
+                  const proximos = alternarFavorito(p.slug || "");
+                  setFavoritos(proximos);
+                  enviarBiblioteca(proximos, listaGira);
+                }}
                 className={`text-lg leading-none p-1 rounded-full transition-all duration-200 hover:scale-125 hover:bg-amber-400/10 cursor-pointer ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}`}
               >★</button>
               <button
-                onClick={() => setListaGira(alternarListaGira(p.slug || ""))}
+                onClick={() => {
+                  const proximos = alternarListaGira(p.slug || "");
+                  setListaGira(proximos);
+                  enviarBiblioteca(favoritos, proximos);
+                }}
                 className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-150 cursor-pointer ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
               >{p.slug !== undefined && listaGira.includes(p.slug) ? "Na gira ✓" : "+ Gira"}</button>
             <div className="flex gap-2.5 items-center">

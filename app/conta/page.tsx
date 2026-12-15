@@ -1,0 +1,217 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+import { sincronizarBiblioteca } from "@/lib/sincronizacao";
+
+export default function ContaPage() {
+  const [modo, setModo] = useState<"entrar" | "criar">("criar");
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [usuarioEmail, setUsuarioEmail] = useState<string | null>(null);
+  const [resumo, setResumo] = useState("");
+
+  useEffect(() => {
+    sincronizarBiblioteca().then((resultado) => {
+      if (resultado) {
+        setUsuarioEmail(resultado.email);
+        setResumo(
+          `${resultado.favoritos.length} favorito(s) e ${resultado.listaGira.length} ponto(s) na lista da gira, sincronizados.`
+        );
+      }
+    });
+  }, []);
+
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    setEnviando(true);
+    setErro("");
+    setAviso("");
+
+    if (modo === "criar") {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password: senha,
+        options: {
+          data: { nome: nome.trim() },
+          emailRedirectTo: `${window.location.origin}/conta`,
+        },
+      });
+      if (error) {
+        setErro(
+          error.message.toLowerCase().includes("already")
+            ? "Esse e-mail já tem conta. Toque em Entrar."
+            : "Não consegui criar a conta agora. Confira os dados e tente de novo."
+        );
+      } else if (!data.session) {
+        setAviso(
+          "Conta criada. Enviamos um e-mail de confirmação para você ativar e entrar. Confira também o spam."
+        );
+        setModo("entrar");
+      } else {
+        const resultado = await sincronizarBiblioteca();
+        setUsuarioEmail(email.trim());
+        if (resultado) {
+          setResumo(
+            `${resultado.favoritos.length} favorito(s) e ${resultado.listaGira.length} ponto(s) na lista da gira, sincronizados.`
+          );
+        }
+      }
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password: senha,
+      });
+      if (error) {
+        setErro("E-mail ou senha não conferem. Se acabou de criar a conta, confirme pelo e-mail primeiro.");
+      } else {
+        const resultado = await sincronizarBiblioteca();
+        setUsuarioEmail(email.trim());
+        if (resultado) {
+          setResumo(
+            `${resultado.favoritos.length} favorito(s) e ${resultado.listaGira.length} ponto(s) na lista da gira, sincronizados.`
+          );
+        }
+      }
+    }
+    setEnviando(false);
+  }
+
+  async function sair() {
+    await supabase.auth.signOut();
+    setUsuarioEmail(null);
+    setResumo("");
+    setAviso("Você saiu. Seus favoritos e lista continuam salvos neste aparelho.");
+  }
+
+  async function esqueciSenha() {
+    if (!email.trim()) {
+      setErro("Digite seu e-mail primeiro.");
+      return;
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    });
+    if (error) {
+      setErro("Não consegui enviar o e-mail de redefinição agora.");
+    } else {
+      setAviso("Se esse e-mail tiver conta, o link para criar uma nova senha foi enviado.");
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-[#020617] text-slate-200 px-4 py-8">
+      <div className="max-w-md mx-auto">
+        <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
+          ← Biblioteca
+        </Link>
+
+        <header className="text-center mt-10 mb-8">
+          <img src="/logo.png" alt="Curimba Digital" className="w-16 h-16 object-contain mx-auto mb-4" />
+          <h1 className="text-2xl font-black italic uppercase tracking-tighter text-white">
+            Sua conta
+          </h1>
+          <p className="text-slate-400 text-sm mt-3">
+            Opcional. Com conta, favoritos, lista da gira e playlist ficam iguais
+            no celular, no computador e onde você abrir.
+          </p>
+        </header>
+
+        {usuarioEmail ? (
+          <section className="bg-white/[0.03] border border-white/10 rounded-[2rem] p-8 text-center space-y-5">
+            <p className="text-slate-300">
+              Você está na conta <strong className="text-white">{usuarioEmail}</strong>
+            </p>
+            {resumo && <p className="text-emerald-300 text-sm">{resumo}</p>}
+            <Link
+              href="/"
+              className="block bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-indigo-500"
+            >
+              Voltar à biblioteca
+            </Link>
+            <button
+              onClick={sair}
+              className="w-full bg-white/5 border border-white/10 py-4 rounded-xl font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-white/10"
+            >
+              Sair da conta
+            </button>
+          </section>
+        ) : (
+          <section className="bg-white/[0.03] border border-white/10 rounded-[2rem] p-6 md:p-8">
+            <div className="grid grid-cols-2 gap-2 mb-6">
+              <button
+                onClick={() => setModo("criar")}
+                className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:scale-[1.02] ${modo === "criar" ? "bg-indigo-600 text-white" : "bg-white/5 text-slate-400"}`}
+              >
+                Criar conta
+              </button>
+              <button
+                onClick={() => setModo("entrar")}
+                className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:scale-[1.02] ${modo === "entrar" ? "bg-indigo-600 text-white" : "bg-white/5 text-slate-400"}`}
+              >
+                Entrar
+              </button>
+            </div>
+
+            <form onSubmit={enviar} className="space-y-4">
+              {modo === "criar" && (
+                <input
+                  placeholder="Seu nome"
+                  autoComplete="name"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  className="w-full bg-white/[0.04] border border-white/10 p-4 rounded-xl text-white placeholder:text-slate-500 outline-none focus:border-indigo-500/60"
+                />
+              )}
+              <input
+                type="email"
+                required
+                placeholder="Seu e-mail"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-white/[0.04] border border-white/10 p-4 rounded-xl text-white placeholder:text-slate-500 outline-none focus:border-indigo-500/60"
+              />
+              <input
+                type="password"
+                required
+                minLength={8}
+                placeholder="Senha com pelo menos 8 caracteres"
+                autoComplete={modo === "criar" ? "new-password" : "current-password"}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                className="w-full bg-white/[0.04] border border-white/10 p-4 rounded-xl text-white placeholder:text-slate-500 outline-none focus:border-indigo-500/60"
+              />
+              {erro && <p className="text-red-400 text-sm">{erro}</p>}
+              {aviso && <p className="text-emerald-300 text-sm">{aviso}</p>}
+              <button
+                disabled={enviando}
+                className="w-full bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-indigo-500 disabled:opacity-50"
+              >
+                {enviando ? "Aguarde..." : modo === "criar" ? "Criar minha conta" : "Entrar"}
+              </button>
+              {modo === "entrar" && (
+                <button
+                  type="button"
+                  onClick={esqueciSenha}
+                  className="w-full text-indigo-400 text-sm font-bold hover:underline"
+                >
+                  Esqueci minha senha
+                </button>
+              )}
+            </form>
+
+            <p className="text-slate-500 text-xs text-center mt-6">
+              Sem conta, tudo continua funcionando neste aparelho.
+            </p>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
