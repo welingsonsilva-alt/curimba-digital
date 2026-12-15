@@ -42,7 +42,7 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
     setLoading(true);
     try {
       const { error } = isSugestao
-        ? await supabase.from("sugestoes_pontos").update({ status: "recusada" }).eq("id", pontoInicial.id)
+        ? await supabase.from("sugestoes_pontos").update({ status: "recusada", aviso_visto: false }).eq("id", pontoInicial.id)
         : await supabase.from("pontos").delete().eq("id", pontoInicial.id);
       if (error) throw error;
 
@@ -131,7 +131,7 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       if (isSugestao && pontoInicial?.id) {
         await supabase
           .from("sugestoes_pontos")
-          .update({ status: "aprovada", ponto_slug: slug })
+          .update({ status: "aprovada", ponto_slug: slug, aviso_visto: false })
           .eq("id", pontoInicial.id);
       }
 

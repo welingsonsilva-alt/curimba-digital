@@ -41,6 +41,8 @@ export default function Home() {
   const [audioSugerido, setAudioSugerido] = useState<Blob | null>(null);
   const [usuario, setUsuario] = useState<{ nome: string; email: string } | null>(null);
   const [menuAberto, setMenuAberto] = useState(false);
+  const [avisos, setAvisos] = useState<{ id: string; titulo: string; status: string; ponto_slug?: string | null }[]>([]);
+  const [playlistCopiada, setPlaylistCopiada] = useState(false);
 
   async function inicializar() {
     setCarregando(true);
@@ -85,6 +87,13 @@ export default function Home() {
         session.user.email?.split("@")[0] ||
         "Curimbeiro";
       setUsuario({ nome, email: session.user.email || "" });
+      const { data: novosAvisos } = await supabase
+        .from("sugestoes_pontos")
+        .select("id, titulo, status, ponto_slug")
+        .eq("user_id", session.user.id)
+        .eq("aviso_visto", false)
+        .in("status", ["aprovada", "recusada"]);
+      setAvisos(novosAvisos || []);
     });
     sincronizarBiblioteca().then((resultado) => {
       if (resultado) {
@@ -281,12 +290,57 @@ export default function Home() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 mt-6 grid gap-2">
+        {avisos.map((aviso) => (
+          <div
+            key={aviso.id}
+            className={`rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3 border ${aviso.status === "aprovada" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-200" : "bg-red-500/10 border-red-500/30 text-red-200"}`}
+          >
+            <p className="text-sm">
+              {aviso.status === "aprovada"
+                ? <>🎉 Seu ponto <strong>{aviso.titulo}</strong> foi aprovado e já está na biblioteca.</>
+                : <>Seu ponto <strong>{aviso.titulo}</strong> não foi aprovado desta vez. Veja em Meus pontos.</>}
+            </p>
+            <div className="flex gap-2">
+              {aviso.status === "aprovada" && aviso.ponto_slug && (
+                <a href={`/ponto/${aviso.ponto_slug}`} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all hover:scale-105 hover:bg-emerald-500">Ver ponto</a>
+              )}
+              <button
+                onClick={async () => {
+                  await supabase.from("sugestoes_pontos").update({ aviso_visto: true }).eq("id", aviso.id);
+                  setAvisos((atuais) => atuais.filter((item) => item.id !== aviso.id));
+                }}
+                className="bg-white/5 border border-white/10 px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all hover:scale-105 hover:bg-white/10"
+              >
+                Entendi
+              </button>
+            </div>
+          </div>
+        ))}
         {avisoOffline && (
           <p className="text-center text-amber-300 text-xs bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-3">{avisoOffline}</p>
         )}
         {vista === "lista" && listaGira.length > 0 && (
           <div className="flex justify-between items-center px-1 py-2">
             <p className="text-slate-400 text-xs">Ordem da gira. Use as setas para ajustar.</p>
+            <button
+              onClick={async () => {
+                const url = `${window.location.origin}/playlist?pontos=${listaGira.join(",")}`;
+                try {
+                  if (navigator.share) {
+                    await navigator.share({ title: "Playlist da gira", url });
+                  } else {
+                    await navigator.clipboard.writeText(url);
+                    setPlaylistCopiada(true);
+                    setTimeout(() => setPlaylistCopiada(false), 2500);
+                  }
+                } catch {
+                  // Compartilhamento cancelado nao e erro.
+                }
+              }}
+              className="text-emerald-400 text-[9px] font-black uppercase transition-all hover:scale-105"
+            >
+              {playlistCopiada ? "Link copiado ✓" : "Compartilhar playlist"}
+            </button>
             <button onClick={() => {
               const proximos = limparListaGira();
               setListaGira(proximos);

@@ -25,6 +25,8 @@ function temAudio(ponto: Ponto): boolean {
 function Playlist() {
   const params = useSearchParams();
   const fonte = params.get("fonte") || "lista";
+  const pontosParam = params.get("pontos");
+  const [linkCopiado, setLinkCopiado] = useState(false);
   const [pontos, setPontos] = useState<Ponto[]>([]);
   const [indice, setIndice] = useState(0);
   const [carregando, setCarregando] = useState(true);
@@ -32,10 +34,11 @@ function Playlist() {
 
   useEffect(() => {
     async function carregar() {
-      const slugs =
-        fonte === "favoritos" ? lerFavoritos() :
-        fonte === "todos" ? null :
-        lerListaGira();
+      const slugs = pontosParam
+        ? pontosParam.split(",").filter(Boolean)
+        : fonte === "favoritos" ? lerFavoritos() :
+          fonte === "todos" ? null :
+          lerListaGira();
 
       const { data, error } = await supabase
         .from("pontos")
@@ -68,7 +71,7 @@ function Playlist() {
     }
 
     carregar();
-  }, [fonte]);
+  }, [fonte, pontosParam]);
 
   const ponto = pontos[indice];
   const proximo = () => setIndice((atual) => Math.min(pontos.length - 1, atual + 1));
@@ -110,9 +113,30 @@ function Playlist() {
           <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
             ← Biblioteca
           </Link>
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-            {indice + 1} de {pontos.length}
-          </span>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={async () => {
+                const url = `${window.location.origin}/playlist?pontos=${pontos.map((item) => item.slug).filter(Boolean).join(",")}`;
+                try {
+                  if (navigator.share) {
+                    await navigator.share({ title: "Playlist da gira", url });
+                  } else {
+                    await navigator.clipboard.writeText(url);
+                    setLinkCopiado(true);
+                    setTimeout(() => setLinkCopiado(false), 2500);
+                  }
+                } catch {
+                  // Compartilhamento cancelado nao e erro.
+                }
+              }}
+              className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all hover:scale-105 hover:bg-emerald-500"
+            >
+              {linkCopiado ? "Link copiado ✓" : "Compartilhar"}
+            </button>
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+              {indice + 1} de {pontos.length}
+            </span>
+          </div>
         </div>
 
         <header className="text-center mb-6">
@@ -192,7 +216,7 @@ function Playlist() {
 
         <nav className="mt-8 grid gap-2">
           <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">
-            Sua playlist
+            {pontosParam ? "Playlist compartilhada" : "Sua playlist"}
           </p>
           {pontos.map((item, posicao) => (
             <button
