@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -9,21 +9,42 @@ export default function Home() {
   const [filtroLinha, setFiltroLinha] = useState("TODOS");
   const [pontoAberto, setPontoAberto] = useState<any>(null);
   
+  const [carregando, setCarregando] = useState(true);
+  const [erroCarregar, setErroCarregar] = useState("");
+  const [erroEnvio, setErroEnvio] = useState("");
   const [mostrarSugestao, setMostrarSugestao] = useState(false);
   const [mostrarExtra, setMostrarExtra] = useState(false);
   
   const [extraMsg, setExtraMsg] = useState("");
-  const [novaSugestao, setNovaSugestao] = useState({ titulo: "", linha: "", letra: "", link_spotify: "" });
+  const [novaSugestao, setNovaSugestao] = useState({ titulo: "", linha: "", letra: "", link_spotify: "", nome_colaborador: "" });
   const [enviando, setEnviando] = useState(false);
 
-  useEffect(() => {
-    async function inicializar() {
-      const { data: pts } = await supabase.from("pontos").select("*").eq("aprovado", true).order("titulo");
-      const { data: lns } = await supabase.from("linhas_trabalho").select("*").order("nome");
-      if (pts) setPontos(pts);
-      if (lns) setLinhas(lns);
+  async function inicializar() {
+    setCarregando(true);
+    setErroCarregar("");
+    const [{ data: pts, error: erroPontos }, { data: lns, error: erroLinhas }] = await Promise.all([
+      supabase.from("pontos").select("*").eq("aprovado", true).order("titulo"),
+      supabase.from("linhas_trabalho").select("*").order("nome"),
+    ]);
+
+    if (erroPontos || erroLinhas) {
+      setErroCarregar("Não consegui carregar a biblioteca agora. Confira sua internet e tente de novo.");
+    } else {
+      setPontos(pts || []);
+      setLinhas(lns || []);
     }
+    setCarregando(false);
+  }
+
+  useEffect(() => {
     inicializar();
+
+    // Conta no maximo uma visita por sessao do navegador.
+    if (!sessionStorage.getItem("curimba-acesso-contado")) {
+      sessionStorage.setItem("curimba-acesso-contado", "1");
+      const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+      supabase.rpc("incrementar_acesso", { dia_atual: hoje }).then(() => undefined);
+    }
   }, []);
 
   const abrirLink = (url: string) => {
@@ -34,9 +55,15 @@ export default function Home() {
 
   const enviarExtra = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!extraMsg.trim()) return;
     setEnviando(true);
-    const { error } = await supabase.from("sugestoes_extras").insert([{ mensagem: extraMsg }]);
-    if (!error) {
+    setErroEnvio("");
+    const { error } = await supabase
+      .from("sugestoes_extras")
+      .insert([{ mensagem: extraMsg.trim(), status: "pendente" }]);
+    if (error) {
+      setErroEnvio("Não consegui enviar agora. Seu texto continua aqui, tente de novo em instantes.");
+    } else {
       alert("Saravá! Sugestão enviada.");
       setExtraMsg("");
       setMostrarExtra(false);
@@ -47,10 +74,20 @@ export default function Home() {
   const enviarSugestao = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnviando(true);
-    const { error } = await supabase.from("sugestoes_pontos").insert([novaSugestao]);
-    if (!error) {
+    setErroEnvio("");
+    const { error } = await supabase.from("sugestoes_pontos").insert([{
+      titulo: novaSugestao.titulo.trim(),
+      linha: novaSugestao.linha,
+      letra: novaSugestao.letra.trim(),
+      link_spotify: novaSugestao.link_spotify.trim() || null,
+      nome_colaborador: novaSugestao.nome_colaborador.trim() || null,
+      status: "pendente",
+    }]);
+    if (error) {
+      setErroEnvio("Não consegui enviar agora. Seus dados continuam aqui, tente de novo em instantes.");
+    } else {
       alert("Ponto enviado para análise!");
-      setNovaSugestao({ titulo: "", linha: "", letra: "", link_spotify: "" });
+      setNovaSugestao({ titulo: "", linha: "", letra: "", link_spotify: "", nome_colaborador: "" });
       setMostrarSugestao(false);
     }
     setEnviando(false);
@@ -75,8 +112,8 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setMostrarExtra(true)} className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
-                <button onClick={() => setMostrarSugestao(true)} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20">Indicar Ponto +</button>
+                <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
+                <button onClick={() => { setErroEnvio(""); setMostrarSugestao(true); }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20">Indicar Ponto +</button>
               </div>
             </div>
             <div className="flex gap-2 h-11">
@@ -90,7 +127,19 @@ export default function Home() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 mt-6 grid gap-2">
-        {filtrados.map(p => (
+        {carregando && (
+          <p className="text-center text-slate-400 text-sm py-16 animate-pulse">Carregando a biblioteca...</p>
+        )}
+        {!carregando && erroCarregar && (
+          <div className="text-center py-16 space-y-4">
+            <p className="text-slate-300 text-sm">{erroCarregar}</p>
+            <button onClick={inicializar} className="bg-indigo-600 px-5 py-3 rounded-xl text-[10px] font-black uppercase text-white">Tentar de novo</button>
+          </div>
+        )}
+        {!carregando && !erroCarregar && filtrados.length === 0 && (
+          <p className="text-center text-slate-400 text-sm py-16">Nenhum ponto encontrado para essa busca.</p>
+        )}
+        {!carregando && !erroCarregar && filtrados.map(p => (
           <button key={p.id} onClick={() => setPontoAberto(p)} className="group bg-white/[0.02] border border-white/5 p-4 rounded-2xl text-left hover:bg-white/[0.04] transition-all flex justify-between items-center">
             <div>
               <span className="text-indigo-500 text-[7px] font-black uppercase block mb-1">{p.linha}</span>
@@ -143,11 +192,12 @@ export default function Home() {
 
       {mostrarExtra && (
         <div className="fixed inset-0 z-[110] bg-black/95 flex items-center justify-center p-4">
-          <div className="bg-[#0B1120] border border-white/10 rounded-[2rem] w-full max-w-md p-8 flex flex-col gap-6">
+          <form onSubmit={enviarExtra} className="bg-[#0B1120] border border-white/10 rounded-[2rem] w-full max-w-md p-8 flex flex-col gap-6">
               <div className="flex justify-between items-center"><h2 className="text-lg font-black uppercase italic text-white tracking-tighter">Sugestão</h2><button type="button" onClick={() => setMostrarExtra(false)} className="text-slate-500 text-2xl">✕</button></div>
               <textarea required placeholder="Como podemos melhorar?" value={extraMsg} onChange={e => setExtraMsg(e.target.value)} className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white text-sm outline-none resize-none h-40" />
-              <button onClick={enviarExtra} disabled={enviando} className="bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest">{enviando ? "ENVIANDO..." : "ENVIAR FEEDBACK"}</button>
-          </div>
+              {erroEnvio && <p className="text-red-400 text-sm">{erroEnvio}</p>}
+              <button type="submit" disabled={enviando || !extraMsg.trim()} className="bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest disabled:opacity-50">{enviando ? "ENVIANDO..." : "ENVIAR FEEDBACK"}</button>
+          </form>
         </div>
       )}
 
@@ -161,7 +211,10 @@ export default function Home() {
               {linhas.map(l => <option key={l.id} value={l.nome} className="bg-slate-900">{l.nome}</option>)}
             </select>
             <textarea required rows={5} placeholder="Letra do ponto..." value={novaSugestao.letra} onChange={e => setNovaSugestao({...novaSugestao, letra: e.target.value})} className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white text-sm outline-none resize-none" />
-            <button type="submit" disabled={enviando} className="bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest">{enviando ? "ENVIANDO..." : "ENVIAR PONTO"}</button>
+            <input placeholder="Link do Spotify (opcional)" value={novaSugestao.link_spotify} onChange={e => setNovaSugestao({...novaSugestao, link_spotify: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
+            <input placeholder="Seu nome (opcional)" value={novaSugestao.nome_colaborador} onChange={e => setNovaSugestao({...novaSugestao, nome_colaborador: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
+            {erroEnvio && <p className="text-red-400 text-sm">{erroEnvio}</p>}
+            <button type="submit" disabled={enviando} className="bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest disabled:opacity-50">{enviando ? "ENVIANDO..." : "ENVIAR PONTO"}</button>
           </form>
         </div>
       )}

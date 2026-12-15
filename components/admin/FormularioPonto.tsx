@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { normalizarTexto } from "@/lib/texto";
 import { Check, Trash2, MapPin, User, Info, X } from 'lucide-react';
 
 interface FormProps {
@@ -12,8 +13,10 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
   const [loading, setLoading] = useState(false);
   const [linhas, setLinhas] = useState<any[]>([]);
   
-  // Detecta se é uma sugestão (pode variar dependendo de como você recebe os dados)
-  const isSugestao = pontoInicial?.aprovado !== true;
+  // Tres modos explicitos: novo (sem ponto inicial), edicao de ponto
+  // oficial aprovado e aprovacao de sugestao pendente.
+  const modo = !pontoInicial ? "novo" : pontoInicial.aprovado === true ? "editar" : "sugestao";
+  const isSugestao = modo === "sugestao";
 
   const [dados, setDados] = useState({
     id: pontoInicial?.id || null, 
@@ -41,7 +44,6 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       if (error) throw error;
 
       onClose();
-      window.location.reload();
     } catch (err: any) {
       alert("Erro ao excluir: " + err.message);
     } finally {
@@ -58,13 +60,19 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       const letraTrim = dados.letra.trim();
       const tituloTrim = dados.titulo.trim();
 
-      // --- VALIDAÇÃO PELA LETRA (IMPEDE DUPLICADOS) ---
-      if (isSugestao || !dados.id) {
-        const { data: existente } = await supabase
+      // Validacao pela letra normalizada: acento, caixa e espacos
+      // repetidos nao criam um ponto "novo" com a mesma letra.
+      if (modo !== "editar") {
+        const { data: existentes, error: erroBusca } = await supabase
           .from("pontos")
-          .select("titulo, linha")
-          .eq("letra", letraTrim)
-          .maybeSingle();
+          .select("titulo, linha, letra");
+
+        if (erroBusca) throw erroBusca;
+
+        const letraNormalizada = normalizarTexto(letraTrim);
+        const existente = (existentes || []).find(
+          (ponto) => normalizarTexto(ponto.letra || "") === letraNormalizada
+        );
 
         if (existente) {
           alert(`⚠️ Esta letra já existe no ponto: "${existente.titulo}" (${existente.linha})`);
@@ -83,7 +91,7 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       };
 
       // Se for edição de ponto oficial, mantém o ID
-      if (!isSugestao && dados.id) {
+      if (modo === "editar" && dados.id) {
         corpoRequisicao.id = dados.id;
       }
 
@@ -99,8 +107,6 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       }
 
       onClose();
-      window.location.reload();
-
     } catch (err: any) {
       console.error(err);
       alert("Erro ao salvar: " + err.message);
@@ -117,11 +123,11 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
         <div className="flex justify-between items-center mb-8 pb-4 border-b border-white/5">
           <div className="flex items-center gap-4">
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold">
-              {isSugestao ? "✨" : "📝"}
+              {modo === "sugestao" ? "✨" : modo === "novo" ? "＋" : "📝"}
             </div>
             <div>
               <h2 className="text-xl font-black text-white uppercase italic tracking-tighter leading-none">
-                {isSugestao ? "Aprovar Sugestão" : "Editar Ponto"}
+                {modo === "sugestao" ? "Aprovar Sugestão" : modo === "novo" ? "Novo Ponto" : "Editar Ponto"}
               </h2>
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">Gerenciamento de Biblioteca</p>
             </div>
@@ -173,16 +179,18 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
 
           {/* FOOTER: AÇÕES */}
           <div className="md:col-span-2 flex justify-between items-center mt-6 pt-6 border-t border-white/5">
-            <button type="button" onClick={excluirRegistro} disabled={loading} className="flex items-center gap-2 text-red-500 font-black uppercase text-[10px] tracking-widest hover:bg-red-500/10 px-4 py-2 rounded-xl transition-all">
-              <Trash2 size={14} /> Excluir Registro
-            </button>
+            {modo !== "novo" ? (
+              <button type="button" onClick={excluirRegistro} disabled={loading} className="flex items-center gap-2 text-red-500 font-black uppercase text-[10px] tracking-widest hover:bg-red-500/10 px-4 py-2 rounded-xl transition-all">
+                <Trash2 size={14} /> Excluir Registro
+              </button>
+            ) : <span />}
             
             <div className="flex gap-4">
               <button type="button" onClick={onClose} className="px-8 py-4 text-slate-500 font-black uppercase text-[10px] tracking-widest">
                 Cancelar
               </button>
               <button type="submit" disabled={loading} className="bg-white text-[#050A18] px-12 py-4 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] hover:bg-indigo-500 hover:text-white transition-all shadow-xl shadow-white/5">
-                {loading ? "Gravando..." : (isSugestao ? "Aprovar Agora" : "Salvar Alterações")}
+                {loading ? "Gravando..." : modo === "sugestao" ? "Aprovar Agora" : modo === "novo" ? "Cadastrar Ponto" : "Salvar Alterações"}
               </button>
             </div>
           </div>
