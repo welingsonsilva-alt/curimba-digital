@@ -18,6 +18,7 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
     const { data, error } = await supabase
       .from("sugestoes_pontos")
       .select("*")
+      .eq("status", "pendente")
       .order("criado_em", { ascending: false });
 
     if (error) {
@@ -34,8 +35,8 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
   }, []);
 
   const recusarSugestao = async (id: string) => {
-    if (confirm("Deseja realmente recusar e excluir esta sugestão?")) {
-      const { error } = await supabase.from("sugestoes_pontos").delete().eq("id", id);
+    if (confirm("Deseja realmente recusar esta sugestão? A pessoa verá o status em Meus pontos.")) {
+      const { error } = await supabase.from("sugestoes_pontos").update({ status: "recusada" }).eq("id", id);
       if (!error) {
         carregarSugestoes();
       }

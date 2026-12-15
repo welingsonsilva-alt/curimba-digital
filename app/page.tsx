@@ -112,6 +112,11 @@ export default function Home() {
 
   const enviarSugestao = async (e: React.FormEvent) => {
     e.preventDefault();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      window.location.href = "/conta";
+      return;
+    }
     setEnviando(true);
     setErroEnvio("");
     let audioPath: string | null = null;
@@ -131,6 +136,7 @@ export default function Home() {
       link_spotify: novaSugestao.link_spotify.trim() || null,
       sugerido_por: novaSugestao.sugerido_por.trim() || null,
       audio_path: audioPath,
+      user_id: session.user.id,
     }]);
     if (error) {
       setErroEnvio("Não consegui enviar agora. Seus dados continuam aqui, tente de novo em instantes.");
@@ -180,9 +186,14 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex gap-2">
+                <a href="/meus-pontos" className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Meus pontos</a>
                 <a href="/conta" className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Conta</a>
                 <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
-                <button onClick={() => { setErroEnvio(""); setMostrarSugestao(true); }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20">Indicar Ponto +</button>
+                <button onClick={async () => {
+                  const { data: { session } } = await supabase.auth.getSession();
+                  if (!session) { window.location.href = "/conta"; return; }
+                  setErroEnvio(""); setMostrarSugestao(true);
+                }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20 transition-all duration-200 hover:scale-105 hover:bg-indigo-500">Indicar Ponto +</button>
               </div>
             </div>
             <div className="flex gap-2 h-11">

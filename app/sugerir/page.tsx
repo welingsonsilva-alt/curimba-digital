@@ -14,6 +14,11 @@ export default function SugerirPage() {
 
   useEffect(() => {
     async function carregarLinhas() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        router.push("/conta");
+        return;
+      }
       const { data, error } = await supabase
         .from("linhas_trabalho")
         .select("*")
@@ -28,7 +33,7 @@ export default function SugerirPage() {
     }
 
     carregarLinhas();
-  }, []);
+  }, [router]);
 
   return (
     <main className="min-h-screen bg-[#020617] text-slate-200 flex items-center justify-center p-4">

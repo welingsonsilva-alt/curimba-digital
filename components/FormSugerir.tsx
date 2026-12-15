@@ -18,6 +18,11 @@ export default function FormSugerir({ onClose, linhas = [] }: FormSugerirProps) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      window.location.href = "/conta";
+      return;
+    }
     setEnviando(true);
 
     setErro("");
@@ -38,6 +43,7 @@ export default function FormSugerir({ onClose, linhas = [] }: FormSugerirProps) 
       sugerido_por: dados.sugerido_por.trim() || null,
       link_spotify: dados.link_spotify.trim() || null,
       audio_path: audioPath,
+      user_id: session.user.id,
     }]);
 
     if (!error) {

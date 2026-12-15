@@ -41,8 +41,9 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
     if (!confirm("⚠️ Confirmar exclusão permanente?")) return;
     setLoading(true);
     try {
-      const tabela = isSugestao ? "sugestoes_pontos" : "pontos";
-      const { error } = await supabase.from(tabela).delete().eq("id", pontoInicial.id);
+      const { error } = isSugestao
+        ? await supabase.from("sugestoes_pontos").update({ status: "recusada" }).eq("id", pontoInicial.id)
+        : await supabase.from("pontos").delete().eq("id", pontoInicial.id);
       if (error) throw error;
 
       onClose();
@@ -125,9 +126,13 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
 
       if (upsertError) throw upsertError;
 
-      // Se era sugestão, limpa a tabela de origem
+      // Se era sugestão, marca como aprovada para a pessoa acompanhar
+      // em Meus pontos, com link para a página oficial.
       if (isSugestao && pontoInicial?.id) {
-        await supabase.from("sugestoes_pontos").delete().eq("id", pontoInicial.id);
+        await supabase
+          .from("sugestoes_pontos")
+          .update({ status: "aprovada", ponto_slug: slug })
+          .eq("id", pontoInicial.id);
       }
 
       onClose();
