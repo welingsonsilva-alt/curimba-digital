@@ -2,16 +2,17 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { gerarSlug, normalizarTexto } from "@/lib/texto";
-import { Check, Trash2, MapPin, User, Info, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
+import type { LinhaTrabalho, PontoEditavel } from "@/lib/tipos";
 
 interface FormProps {
-  pontoInicial: any;
+  pontoInicial: PontoEditavel | null;
   onClose: () => void;
 }
 
 export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
   const [loading, setLoading] = useState(false);
-  const [linhas, setLinhas] = useState<any[]>([]);
+  const [linhas, setLinhas] = useState<LinhaTrabalho[]>([]);
   
   // Tres modos explicitos: novo (sem ponto inicial), edicao de ponto
   // oficial aprovado e aprovacao de sugestao pendente.
@@ -36,6 +37,7 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
   }, []);
 
   async function excluirRegistro() {
+    if (!pontoInicial) return;
     if (!confirm("⚠️ Confirmar exclusão permanente?")) return;
     setLoading(true);
     try {
@@ -44,8 +46,8 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       if (error) throw error;
 
       onClose();
-    } catch (err: any) {
-      alert("Erro ao excluir: " + err.message);
+    } catch (err) {
+      alert("Erro ao excluir: " + (err instanceof Error ? err.message : "tente de novo"));
     } finally {
       setLoading(false);
     }
@@ -99,7 +101,9 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
         }
       }
 
-      const corpoRequisicao: any = {
+      const linhaSelecionada = linhas.find((item) => item.nome === dados.linha);
+      const corpoRequisicao: Record<string, string | boolean | null> = {
+        linha_id: linhaSelecionada?.id || null,
         slug,
         titulo: tituloTrim,
         linha: dados.linha,
@@ -126,9 +130,9 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       }
 
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      alert("Erro ao salvar: " + err.message);
+      alert("Erro ao salvar: " + (err instanceof Error ? err.message : "tente de novo"));
     } finally {
       setLoading(false);
     }

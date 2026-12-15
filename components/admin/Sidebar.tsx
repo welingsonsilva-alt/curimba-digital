@@ -25,9 +25,9 @@ export default function Sidebar({ abaAtiva, setAbaAtiva, notificacoes }: Sidebar
   ];
 
   return (
-    <aside className="w-full h-full bg-[#050A18] border-r border-white/5 flex flex-col py-10 px-6">
+    <aside className="w-full h-full bg-[#050A18] border border-white/5 md:border-r rounded-[2rem] md:rounded-none flex flex-col py-4 px-3 md:py-10 md:px-6">
       {/* LOGO E TÍTULO */}
-      <div className="flex flex-col items-center mb-12">
+      <div className="hidden md:flex flex-col items-center mb-12">
         <img src="/logo.png" alt="Logo" className="w-20 h-20 mb-4 object-contain" />
         <h1 className="text-xl font-black uppercase italic tracking-tighter text-center">
           Curimba <span className="text-indigo-500">Digital</span>
@@ -36,12 +36,12 @@ export default function Sidebar({ abaAtiva, setAbaAtiva, notificacoes }: Sidebar
       </div>
 
       {/* NAVEGAÇÃO */}
-      <nav className="flex-1 space-y-2">
+      <nav className="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible md:flex-1 pb-1 md:pb-0">
         {menus.map((item) => (
           <button
             key={item.id}
             onClick={() => setAbaAtiva(item.id)}
-            className={`w-full flex items-center justify-between px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all group ${
+            className={`shrink-0 md:w-full flex items-center justify-between gap-3 px-4 md:px-6 py-3 md:py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all group ${
               abaAtiva === item.id 
                 ? "bg-white text-[#050A18] shadow-xl shadow-white/5" 
                 : "text-slate-500 hover:text-white hover:bg-white/5"
@@ -66,7 +66,7 @@ export default function Sidebar({ abaAtiva, setAbaAtiva, notificacoes }: Sidebar
         {/* BOTÃO NOVO REGISTRO (ESTILO DIFERENTE) */}
         <button
           onClick={() => setAbaAtiva("novo")}
-          className={`w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest mt-6 transition-all ${
+          className={`shrink-0 md:w-full flex items-center gap-4 px-4 md:px-6 py-3 md:py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest md:mt-6 transition-all ${
             abaAtiva === "novo" 
               ? "bg-indigo-600 text-white" 
               : "text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/10"
@@ -74,10 +74,16 @@ export default function Sidebar({ abaAtiva, setAbaAtiva, notificacoes }: Sidebar
         >
           <span className="text-lg">＋</span> Novo Ponto
         </button>
+        <button
+          onClick={handleLogout}
+          className="md:hidden shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest text-slate-500"
+        >
+          <span className="text-lg">🚪</span> Sair
+        </button>
       </nav>
 
       {/* RODAPÉ DO MENU */}
-      <div className="pt-6 border-t border-white/5">
+      <div className="hidden md:block pt-6 border-t border-white/5">
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest text-slate-600 hover:text-red-500 transition-all"

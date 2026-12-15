@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import type { LinhaTrabalho, Ponto } from "@/lib/tipos";
 
-export default function ListaPontos({ onEdit }: { onEdit: (ponto: any) => void }) {
-  const [pontos, setPontos] = useState<any[]>([]);
-  const [linhas, setLinhas] = useState<any[]>([]);
+export default function ListaPontos({ onEdit }: { onEdit: (ponto: Ponto) => void }) {
+  const [pontos, setPontos] = useState<Ponto[]>([]);
+  const [linhas, setLinhas] = useState<LinhaTrabalho[]>([]);
   const [loading, setLoading] = useState(true);
   
   // ESTADOS DE FILTRO

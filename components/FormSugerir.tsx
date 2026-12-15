@@ -1,8 +1,14 @@
 "use client";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import type { LinhaTrabalho } from "@/lib/tipos";
 
-export default function FormSugerir({ onClose, linhas = [] }: any) {
+interface FormSugerirProps {
+  onClose?: () => void;
+  linhas?: LinhaTrabalho[];
+}
+
+export default function FormSugerir({ onClose, linhas = [] }: FormSugerirProps) {
   const [dados, setDados] = useState({ titulo: "", linha: "", letra: "", sugerido_por: "", link_spotify: "" });
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -52,7 +58,7 @@ export default function FormSugerir({ onClose, linhas = [] }: any) {
           onChange={e => setDados({...dados, linha: e.target.value})}
         >
           <option value="">Selecione a Linha de Trabalho...</option>
-          {linhas?.map((l: any) => (
+          {linhas?.map((l) => (
             <option key={l.id} value={l.nome} className="bg-slate-900">{l.nome}</option>
           ))}
         </select>

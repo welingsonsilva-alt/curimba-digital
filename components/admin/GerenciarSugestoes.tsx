@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import type { SugestaoPonto } from "@/lib/tipos";
 
 interface GerenciarSugestoesProps {
-  onEdit: (sugestao: any) => void;
+  onEdit: (sugestao: SugestaoPonto) => void;
 }
 
 export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) {
-  const [sugestoes, setSugestoes] = useState<any[]>([]);
+  const [sugestoes, setSugestoes] = useState<SugestaoPonto[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
 

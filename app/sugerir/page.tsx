@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import FormSugerir from "@/components/FormSugerir";
 import { supabase } from "@/lib/supabase";
+import type { LinhaTrabalho } from "@/lib/tipos";
 
 export default function SugerirPage() {
-  const [linhas, setLinhas] = useState<any[]>([]);
+  const [linhas, setLinhas] = useState<LinhaTrabalho[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const router = useRouter();
