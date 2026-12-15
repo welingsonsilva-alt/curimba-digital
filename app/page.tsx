@@ -39,6 +39,8 @@ export default function Home() {
   const [vista, setVista] = useState<"todos" | "favoritos" | "lista">("todos");
   const [avisoOffline, setAvisoOffline] = useState("");
   const [audioSugerido, setAudioSugerido] = useState<Blob | null>(null);
+  const [usuario, setUsuario] = useState<{ nome: string; email: string } | null>(null);
+  const [menuAberto, setMenuAberto] = useState(false);
 
   async function inicializar() {
     setCarregando(true);
@@ -70,6 +72,20 @@ export default function Home() {
   useEffect(() => {
     setFavoritos(lerFavoritos());
     setListaGira(lerListaGira());
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) return;
+      const { data: perfil } = await supabase
+        .from("profiles")
+        .select("nome_completo")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      const nome =
+        perfil?.nome_completo?.trim() ||
+        session.user.user_metadata?.nome ||
+        session.user.email?.split("@")[0] ||
+        "Curimbeiro";
+      setUsuario({ nome, email: session.user.email || "" });
+    });
     sincronizarBiblioteca().then((resultado) => {
       if (resultado) {
         setFavoritos(resultado.favoritos);
@@ -112,6 +128,11 @@ export default function Home() {
 
   const enviarSugestao = async (e: React.FormEvent) => {
     e.preventDefault();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      window.location.href = "/conta";
+      return;
+    }
     setEnviando(true);
     setErroEnvio("");
     let audioPath: string | null = null;
@@ -131,6 +152,7 @@ export default function Home() {
       link_spotify: novaSugestao.link_spotify.trim() || null,
       sugerido_por: novaSugestao.sugerido_por.trim() || null,
       audio_path: audioPath,
+      user_id: session.user.id,
     }]);
     if (error) {
       setErroEnvio("Não consegui enviar agora. Seus dados continuam aqui, tente de novo em instantes.");
@@ -179,10 +201,59 @@ export default function Home() {
                   <h2 className="text-xl md:text-2xl font-black uppercase italic tracking-tighter text-white leading-none">Digital</h2>
                 </div>
               </div>
-              <div className="flex gap-2">
-                <a href="/conta" className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Conta</a>
+              <div className="flex gap-2 items-center relative">
+                {usuario ? (
+                  <>
+                    <button
+                      onClick={() => setMenuAberto((atual) => !atual)}
+                      className="flex items-center gap-2 bg-white/5 border border-white/10 pl-1.5 pr-3 py-1.5 rounded-full transition-all duration-200 hover:scale-105 hover:bg-white/10"
+                    >
+                      <span className="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black uppercase">
+                        {usuario.nome.charAt(0)}
+                      </span>
+                      <span className="text-left leading-none hidden sm:block">
+                        <span className="block text-[10px] font-black text-white max-w-[110px] truncate">{usuario.nome}</span>
+                        <span className="block text-[8px] text-emerald-400 font-bold mt-0.5">● logado</span>
+                      </span>
+                      <span className="text-slate-400 text-xs">▾</span>
+                    </button>
+                    {menuAberto && (
+                      <div className="absolute right-0 top-full mt-2 w-64 bg-[#0B1120] border border-white/10 rounded-2xl shadow-2xl p-2 z-[90]">
+                        <div className="px-4 py-3 border-b border-white/5 mb-1">
+                          <p className="text-sm font-black text-white truncate">{usuario.nome}</p>
+                          <p className="text-xs text-slate-500 truncate">{usuario.email}</p>
+                          <p className="text-[10px] text-slate-500 mt-1">
+                            ★ {favoritos.length} favorito(s) · ♫ {listaGira.length} na lista da gira
+                          </p>
+                        </div>
+                        <a href="/meus-pontos" className="block px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">📚 Meus pontos</a>
+                        <button onClick={() => { setVista("favoritos"); setMenuAberto(false); }} className="w-full text-left px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">★ Pontos favoritos</button>
+                        <a href="/playlist?fonte=favoritos" className="block px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">♫ Playlist dos favoritos</a>
+                        <a href="/playlist?fonte=lista" className="block px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">▶ Playlist da gira</a>
+                        <a href="/gira?fonte=lista" className="block px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">🕯️ Modo gira</a>
+                        <a href="/conta" className="block px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">⚙️ Minha conta</a>
+                        <button
+                          onClick={async () => {
+                            await supabase.auth.signOut();
+                            setUsuario(null);
+                            setMenuAberto(false);
+                          }}
+                          className="w-full text-left px-4 py-3 rounded-xl text-sm text-red-400 transition-all hover:bg-red-500/10 hover:translate-x-1"
+                        >
+                          🚪 Sair
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <a href="/conta" className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Entrar</a>
+                )}
                 <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
-                <button onClick={() => { setErroEnvio(""); setMostrarSugestao(true); }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20">Indicar Ponto +</button>
+                <button onClick={async () => {
+                  const { data: { session } } = await supabase.auth.getSession();
+                  if (!session) { window.location.href = "/conta"; return; }
+                  setErroEnvio(""); setMostrarSugestao(true);
+                }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20 transition-all duration-200 hover:scale-105 hover:bg-indigo-500">Indicar Ponto +</button>
               </div>
             </div>
             <div className="flex gap-2 h-11">

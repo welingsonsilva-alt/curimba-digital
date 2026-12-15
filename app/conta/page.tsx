@@ -129,6 +129,12 @@ export default function ContaPage() {
             </p>
             {resumo && <p className="text-emerald-300 text-sm">{resumo}</p>}
             <Link
+              href="/meus-pontos"
+              className="block bg-emerald-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-emerald-500"
+            >
+              Meus pontos
+            </Link>
+            <Link
               href="/"
               className="block bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-indigo-500"
             >

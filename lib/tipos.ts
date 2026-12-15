@@ -41,6 +41,9 @@ export interface SugestaoPonto {
   aprovado?: boolean | null;
   slug?: string;
   audio_path?: string | null;
+  user_id?: string | null;
+  status?: "pendente" | "aprovada" | "recusada";
+  ponto_slug?: string | null;
 }
 
 export interface SugestaoExtra {
