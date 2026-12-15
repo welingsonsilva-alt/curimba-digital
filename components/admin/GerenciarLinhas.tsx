@@ -2,11 +2,11 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { normalizarTexto } from "@/lib/texto";
+import type { LinhaTrabalho } from "@/lib/tipos";
 
 export default function GerenciarLinhas() {
-  const [linhas, setLinhas] = useState<any[]>([]);
+  const [linhas, setLinhas] = useState<LinhaTrabalho[]>([]);
   const [colunas, setColunas] = useState(["ORIXÁS", "EXU", "ENTIDADES"]);
-  const [novaLinha, setNovaLinha] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import type { LinhaTrabalho, Ponto } from "@/lib/tipos";
 const CHAVE_FAVORITOS = "curimba-favoritos";
 const CHAVE_LISTA_GIRA = "curimba-lista-gira";
 const CHAVE_CACHE = "curimba-biblioteca-cache";
@@ -63,12 +64,12 @@ export function limparListaGira(): string[] {
 }
 
 export interface CacheBiblioteca {
-  pontos: any[];
-  linhas: any[];
+  pontos: Ponto[];
+  linhas: LinhaTrabalho[];
   salvoEm: string;
 }
 
-export function salvarCacheBiblioteca(pontos: any[], linhas: any[]) {
+export function salvarCacheBiblioteca(pontos: Ponto[], linhas: LinhaTrabalho[]) {
   try {
     const cache: CacheBiblioteca = {
       pontos,

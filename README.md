@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Curimba Digital
 
-## Getting Started
+Biblioteca de pontos de Umbanda para consultar, compartilhar e usar na gira,
+mesmo sem internet depois da primeira visita.
 
-First, run the development server:
+Produção: https://curimba-digital.vercel.app
+
+## O que tem
+
+- Busca por título, linha e trecho da letra, ignorando acento.
+- Página própria para cada ponto em `/ponto/[slug]`, com copiar letra e compartilhar.
+- Favoritos e lista da gira na ordem do trabalho, salvos no aparelho.
+- Modo gira em `/gira`: letra grande ajustável, anterior/próximo e tela acesa.
+- Biblioteca offline: a última cópia carregada fica salva no aparelho.
+- Sugestão de ponto e de melhoria pelo site, com aprovação no painel admin.
+- Painel admin para pontos, linhas de trabalho, sugestões e acessos do dia.
+
+## Stack
+
+- Next.js, React, TypeScript e Tailwind CSS.
+- Supabase para banco e login do admin, com RLS em todas as tabelas.
+- Vercel para produção e previews.
+
+## Rodando local
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Preencha `.env.local` com a URL e a chave pública do projeto Supabase
+"pontos de umbanda". Nunca coloque chave secreta no front.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Banco de dados
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+As migrations ficam em `supabase/migrations`, na ordem do nome do arquivo.
+Antes de aplicar uma migration nova, confira o estado real das tabelas e
+policies. O passo a passo e os cuidados estão em `supabase/README.md`.
 
-## Learn More
+Regras de acesso resumidas:
 
-To learn more about Next.js, take a look at the following resources:
+- Visitante lê pontos aprovados, linhas, lojas e terreiros.
+- Visitante envia sugestões.
+- Só o admin, com `profiles.tipo_acesso` em `master` ou `admin`, escreve nas
+  tabelas oficiais.
+- Cadastro público fica desligado. Conta nova só pelo painel do Supabase.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Testes e build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test
+npm run build
+```
 
-## Deploy on Vercel
+## Fluxo de mudança
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Branch própria para cada entrega.
+2. Pull request em rascunho e teste no preview da Vercel.
+3. Merge só depois do teste aprovado.
+4. Migration de banco aplicada com conferência antes e depois.

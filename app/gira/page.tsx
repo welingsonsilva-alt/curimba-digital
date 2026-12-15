@@ -10,17 +10,18 @@ import {
   lerListaGira,
   salvarCacheBiblioteca,
 } from "@/lib/biblioteca-local";
+import type { Ponto } from "@/lib/tipos";
 
 function ModoGira() {
   const params = useSearchParams();
   const fonte = params.get("fonte") || "lista";
-  const [pontos, setPontos] = useState<any[]>([]);
+  const [pontos, setPontos] = useState<Ponto[]>([]);
   const [indice, setIndice] = useState(0);
   const [fonteLetra, setFonteLetra] = useState(28);
   const [carregando, setCarregando] = useState(true);
   const [aviso, setAviso] = useState("");
   const [mostrarLista, setMostrarLista] = useState(false);
-  const wakeLockRef = useRef<any>(null);
+  const wakeLockRef = useRef<{ release?: () => Promise<void> } | null>(null);
 
   useEffect(() => {
     async function carregar() {
@@ -35,7 +36,7 @@ function ModoGira() {
         .eq("aprovado", true)
         .order("titulo");
 
-      let biblioteca: any[] = [];
+      let biblioteca: Ponto[] = [];
       if (error || !data) {
         const cache = lerCacheBiblioteca();
         if (cache) {
@@ -50,7 +51,7 @@ function ModoGira() {
       const selecionados = slugs
         ? slugs
             .map((slug) => biblioteca.find((ponto) => ponto.slug === slug))
-            .filter(Boolean)
+            .filter((ponto): ponto is Ponto => Boolean(ponto))
         : biblioteca;
 
       setPontos(selecionados);
@@ -66,7 +67,7 @@ function ModoGira() {
     async function manterTelaAcesa() {
       try {
         if ("wakeLock" in navigator) {
-          wakeLockRef.current = await (navigator as any).wakeLock.request("screen");
+          wakeLockRef.current = await (navigator as Navigator & { wakeLock: { request: (tipo: string) => Promise<{ release?: () => Promise<void> }> } }).wakeLock.request("screen");
         }
       } catch {
         // Alguns aparelhos nao permitem. O modo gira segue sem isso.

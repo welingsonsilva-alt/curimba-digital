@@ -11,7 +11,8 @@ import GerenciarLinhas from "@/components/admin/GerenciarLinhas";
 import ListaPontos from "@/components/admin/ListaPontos";
 import FormularioPonto from "@/components/admin/FormularioPonto";
 import GerenciarSugestoes from "@/components/admin/GerenciarSugestoes";
-import ListaExtras from "@/components/admin/ListaExtras"; 
+import ListaExtras from "@/components/admin/ListaExtras";
+import type { PontoEditavel } from "@/lib/tipos"; 
 
 export default function AdminPage() {
   const [abaAtiva, setAbaAtiva] = useState("dashboard");
@@ -67,7 +68,7 @@ export default function AdminPage() {
   }, [router]);
 
   // Função para abrir o modal de edição (Biblioteca ou Sugestões)
-  const abrirEdicao = (ponto: any) => {
+  const abrirEdicao = (ponto: PontoEditavel) => {
     setPontoParaEditar(ponto);
     setAbaAtiva("editar");
   };
@@ -75,17 +76,17 @@ export default function AdminPage() {
   if (loading) {
     return (
       <div className="h-screen w-full bg-[#0B1120] flex flex-col items-center justify-center gap-6">
-        <img src="/logo.png" className="w-32 h-32 object-contain animate-pulse" />
+        <img src="/logo.png" alt="Curimba Digital" className="w-32 h-32 object-contain animate-pulse" />
         <p className="text-indigo-400 font-black tracking-[0.6em] text-[10px] uppercase">Iniciando Curimba Digital...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-full bg-[#0B1120] overflow-hidden p-4 font-sans text-slate-100">
+    <div className="flex flex-col md:flex-row h-screen w-full bg-[#0B1120] overflow-hidden p-2 md:p-4 font-sans text-slate-100">
       
       {/* SIDEBAR FIXA */}
-      <div className="w-72 h-full flex-shrink-0">
+      <div className="w-full md:w-72 md:h-full flex-shrink-0">
         <Sidebar 
           abaAtiva={abaAtiva} 
           setAbaAtiva={(aba: string) => {
@@ -97,12 +98,12 @@ export default function AdminPage() {
       </div>
 
       {/* CONTEÚDO PRINCIPAL */}
-      <main className="flex-1 h-full ml-4 bg-[#1E293B] rounded-[48px] shadow-3xl border border-white/5 overflow-y-auto p-12 relative">
+      <main className="flex-1 min-h-0 h-full mt-2 md:mt-0 md:ml-4 bg-[#1E293B] rounded-[2rem] md:rounded-[48px] shadow-3xl border border-white/5 overflow-y-auto p-4 sm:p-8 md:p-12 relative">
         <div className="max-w-6xl mx-auto pb-24">
           
           {/* INDICADOR DE CAMINHO */}
-          <div className="flex items-center gap-4 mb-12 opacity-30">
-             <img src="/logo.png" className="w-6 h-6 grayscale" />
+          <div className="flex items-center gap-4 mb-6 md:mb-12 opacity-30">
+             <img src="/logo.png" alt="Curimba Digital" className="w-6 h-6 grayscale" />
              <span className="text-[10px] font-black tracking-[0.3em] uppercase">
                Curimba Digital / {abaAtiva}
              </span>

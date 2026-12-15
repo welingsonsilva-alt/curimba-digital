@@ -12,13 +12,14 @@ import {
   moverNaListaGira,
   salvarCacheBiblioteca,
 } from "@/lib/biblioteca-local";
+import type { LinhaTrabalho, Ponto } from "@/lib/tipos";
 
 export default function Home() {
-  const [pontos, setPontos] = useState<any[]>([]);
-  const [linhas, setLinhas] = useState<any[]>([]);
+  const [pontos, setPontos] = useState<Ponto[]>([]);
+  const [linhas, setLinhas] = useState<LinhaTrabalho[]>([]);
   const [busca, setBusca] = useState("");
   const [filtroLinha, setFiltroLinha] = useState("TODOS");
-  const [pontoAberto, setPontoAberto] = useState<any>(null);
+  const [pontoAberto, setPontoAberto] = useState<Ponto | null>(null);
   
   const [carregando, setCarregando] = useState(true);
   const [erroCarregar, setErroCarregar] = useState("");
@@ -74,7 +75,7 @@ export default function Home() {
     }
   }, []);
 
-  const abrirLink = (url: string) => {
+  const abrirLink = (url?: string | null) => {
     if (!url) return;
     const target = url.startsWith("http") ? url : "https://" + url;
     window.open(target, "_blank", "noopener,noreferrer");
@@ -123,8 +124,8 @@ export default function Home() {
   const filtrados = pontos
     .filter(p => (
       (vista === "todos" ||
-        (vista === "favoritos" && favoritos.includes(p.slug)) ||
-        (vista === "lista" && listaGira.includes(p.slug))) &&
+        (vista === "favoritos" && p.slug !== undefined && favoritos.includes(p.slug)) ||
+        (vista === "lista" && p.slug !== undefined && listaGira.includes(p.slug))) &&
       (filtroLinha === "TODOS" || p.linha === filtroLinha) &&
       (!termoBusca ||
         normalizarTexto(p.titulo || "").includes(termoBusca) ||
@@ -133,10 +134,10 @@ export default function Home() {
     ))
     .sort((a, b) => {
       if (vista === "lista" && !termoBusca) {
-        return listaGira.indexOf(a.slug) - listaGira.indexOf(b.slug);
+        return listaGira.indexOf(a.slug || "") - listaGira.indexOf(b.slug || "");
       }
       if (!termoBusca) return 0;
-      const peso = (p: any) =>
+      const peso = (p: Ponto) =>
         normalizarTexto(p.titulo || "").includes(termoBusca) ? 0 :
         normalizarTexto(p.linha || "").includes(termoBusca) ? 1 : 2;
       return peso(a) - peso(b);
@@ -216,19 +217,19 @@ export default function Home() {
             <div className="flex items-center gap-2 shrink-0">
               {vista === "lista" && (
                 <>
-                  <button aria-label="Subir na lista" onClick={() => setListaGira(moverNaListaGira(p.slug, -1))} className="text-slate-400 px-1">↑</button>
-                  <button aria-label="Descer na lista" onClick={() => setListaGira(moverNaListaGira(p.slug, 1))} className="text-slate-400 px-1">↓</button>
+                  <button aria-label="Subir na lista" onClick={() => setListaGira(moverNaListaGira(p.slug || "", -1))} className="text-slate-400 px-1">↑</button>
+                  <button aria-label="Descer na lista" onClick={() => setListaGira(moverNaListaGira(p.slug || "", 1))} className="text-slate-400 px-1">↓</button>
                 </>
               )}
               <button
-                aria-label={favoritos.includes(p.slug) ? "Remover dos favoritos" : "Favoritar"}
-                onClick={() => setFavoritos(alternarFavorito(p.slug))}
-                className={`text-lg leading-none ${favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600"}`}
+                aria-label={p.slug !== undefined && favoritos.includes(p.slug) ? "Remover dos favoritos" : "Favoritar"}
+                onClick={() => setFavoritos(alternarFavorito(p.slug || ""))}
+                className={`text-lg leading-none ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600"}`}
               >★</button>
               <button
-                onClick={() => setListaGira(alternarListaGira(p.slug))}
-                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase ${listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
-              >{listaGira.includes(p.slug) ? "Na gira ✓" : "+ Gira"}</button>
+                onClick={() => setListaGira(alternarListaGira(p.slug || ""))}
+                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
+              >{p.slug !== undefined && listaGira.includes(p.slug) ? "Na gira ✓" : "+ Gira"}</button>
             <div className="flex gap-2.5">
               {p.link_youtube && <svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg>}
               {p.link_spotify && <svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg>}

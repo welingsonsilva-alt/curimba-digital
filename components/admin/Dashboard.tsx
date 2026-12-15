@@ -2,18 +2,19 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import FormularioPonto from "@/components/admin/FormularioPonto";
+import type { Ponto } from "@/lib/tipos";
 
 interface DashboardProps {
   acessos: number;
 }
 
 export default function Dashboard({ acessos }: DashboardProps) {
-  const [pontos, setPontos] = useState<any[]>([]);
+  const [pontos, setPontos] = useState<Ponto[]>([]);
   const [totalSugestoes, setTotalSugestoes] = useState(0);
-  const [distribuicao, setDistribuicao] = useState<any[]>([]);
+  const [distribuicao, setDistribuicao] = useState<{ nome: string; total: number }[]>([]);
   const [linhaSelecionada, setLinhaSelecionada] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [pontoParaEditar, setPontoParaEditar] = useState<any>(null);
+  const [pontoParaEditar, setPontoParaEditar] = useState<Ponto | null>(null);
 
   useEffect(() => {
     carregarDados();
@@ -36,7 +37,7 @@ export default function Dashboard({ acessos }: DashboardProps) {
 
     if (pts) {
       setPontos(pts);
-      const contagem: any = {};
+      const contagem: Record<string, number> = {};
       pts.forEach(p => {
         contagem[p.linha] = (contagem[p.linha] || 0) + 1;
       });
@@ -164,7 +165,7 @@ export default function Dashboard({ acessos }: DashboardProps) {
       )}
 
       <div className="flex justify-center opacity-20 pt-10">
-        <img src="/logo.png" className="w-10 h-10 grayscale" />
+        <img src="/logo.png" alt="Curimba Digital" className="w-10 h-10 grayscale" />
       </div>
 
     </div>
