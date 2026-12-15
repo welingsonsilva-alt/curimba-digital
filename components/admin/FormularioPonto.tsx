@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { normalizarTexto } from "@/lib/texto";
+import { gerarSlug, normalizarTexto } from "@/lib/texto";
 import { Check, Trash2, MapPin, User, Info, X } from 'lucide-react';
 
 interface FormProps {
@@ -81,7 +81,26 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
         }
       }
 
+      // Slug da pagina publica. Ao editar, mantem o slug existente
+      // para nao quebrar links ja compartilhados.
+      let slug = pontoInicial?.slug || null;
+      if (!slug) {
+        const base = gerarSlug(tituloTrim);
+        const { data: slugsExistentes } = await supabase
+          .from("pontos")
+          .select("slug")
+          .like("slug", `${base}%`);
+        const usados = new Set((slugsExistentes || []).map((item) => item.slug));
+        slug = base;
+        let numero = 2;
+        while (usados.has(slug)) {
+          slug = `${base}-${numero}`;
+          numero += 1;
+        }
+      }
+
       const corpoRequisicao: any = {
+        slug,
         titulo: tituloTrim,
         linha: dados.linha,
         letra: letraTrim,
