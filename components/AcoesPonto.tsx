@@ -1,15 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  alternarFavorito,
+  alternarListaGira,
+  lerFavoritos,
+  lerListaGira,
+} from "@/lib/biblioteca-local";
 
 interface AcoesPontoProps {
   titulo: string;
   letra: string;
+  slug?: string;
 }
 
-export default function AcoesPonto({ titulo, letra }: AcoesPontoProps) {
+export default function AcoesPonto({ titulo, letra, slug }: AcoesPontoProps) {
   const [copiado, setCopiado] = useState(false);
   const [linkCopiado, setLinkCopiado] = useState(false);
+  const [favorito, setFavorito] = useState(false);
+  const [naLista, setNaLista] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    setFavorito(lerFavoritos().includes(slug));
+    setNaLista(lerListaGira().includes(slug));
+  }, [slug]);
 
   async function copiarLetra() {
     try {
@@ -44,6 +59,22 @@ export default function AcoesPonto({ titulo, letra }: AcoesPontoProps) {
       >
         {copiado ? "Letra copiada" : "Copiar letra"}
       </button>
+      {slug && (
+        <>
+          <button
+            onClick={() => setFavorito(alternarFavorito(slug).includes(slug))}
+            className={`px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border ${favorito ? "bg-amber-500/20 border-amber-500/40 text-amber-300" : "bg-white/5 border-white/10 text-slate-200"}`}
+          >
+            {favorito ? "★ Favorito" : "☆ Favoritar"}
+          </button>
+          <button
+            onClick={() => setNaLista(alternarListaGira(slug).includes(slug))}
+            className={`px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border ${naLista ? "bg-emerald-600 border-emerald-600 text-white" : "bg-white/5 border-white/10 text-slate-200"}`}
+          >
+            {naLista ? "Na lista da gira ✓" : "+ Lista da gira"}
+          </button>
+        </>
+      )}
       <button
         onClick={compartilhar}
         className="bg-indigo-600 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-white"
