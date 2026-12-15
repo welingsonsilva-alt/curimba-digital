@@ -36,7 +36,7 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
 
   const recusarSugestao = async (id: string) => {
     if (confirm("Deseja realmente recusar esta sugestão? A pessoa verá o status em Meus pontos.")) {
-      const { error } = await supabase.from("sugestoes_pontos").update({ status: "recusada" }).eq("id", id);
+      const { error } = await supabase.from("sugestoes_pontos").update({ status: "recusada", aviso_visto: false }).eq("id", id);
       if (!error) {
         carregarSugestoes();
       }

@@ -44,6 +44,7 @@ export interface SugestaoPonto {
   user_id?: string | null;
   status?: "pendente" | "aprovada" | "recusada";
   ponto_slug?: string | null;
+  aviso_visto?: boolean;
 }
 
 export interface SugestaoExtra {
