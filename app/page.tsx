@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { normalizarTexto, trechoDaLetra } from "@/lib/texto";
 
 export default function Home() {
   const [pontos, setPontos] = useState<any[]>([]);
@@ -92,10 +93,22 @@ export default function Home() {
     setEnviando(false);
   };
 
-  const filtrados = pontos.filter(p => (
-    p.titulo.toLowerCase().includes(busca.toLowerCase()) &&
-    (filtroLinha === "TODOS" || p.linha === filtroLinha)
-  ));
+  const termoBusca = normalizarTexto(busca);
+  const filtrados = pontos
+    .filter(p => (
+      (filtroLinha === "TODOS" || p.linha === filtroLinha) &&
+      (!termoBusca ||
+        normalizarTexto(p.titulo || "").includes(termoBusca) ||
+        normalizarTexto(p.linha || "").includes(termoBusca) ||
+        normalizarTexto(p.letra || "").includes(termoBusca))
+    ))
+    .sort((a, b) => {
+      if (!termoBusca) return 0;
+      const peso = (p: any) =>
+        normalizarTexto(p.titulo || "").includes(termoBusca) ? 0 :
+        normalizarTexto(p.linha || "").includes(termoBusca) ? 1 : 2;
+      return peso(a) - peso(b);
+    });
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans pb-10">
@@ -116,7 +129,7 @@ export default function Home() {
               </div>
             </div>
             <div className="flex gap-2 h-11">
-               <input placeholder="Procurar ponto..." value={busca} onChange={e => setBusca(e.target.value)} className="flex-1 bg-white/[0.04] border border-white/10 px-4 rounded-xl outline-none text-sm focus:border-indigo-500/50" />
+               <input placeholder="Procurar ponto ou trecho da letra..." value={busca} onChange={e => setBusca(e.target.value)} className="flex-1 bg-white/[0.04] border border-white/10 px-4 rounded-xl outline-none text-sm focus:border-indigo-500/50" />
                <select value={filtroLinha} onChange={e => setFiltroLinha(e.target.value)} className="bg-indigo-600/10 border border-indigo-500/30 text-indigo-400 px-2 rounded-xl text-[9px] font-black uppercase outline-none">
                  <option value="TODOS">Todas</option>
                  {linhas.map(l => <option key={l.id} value={l.nome}>{l.nome}</option>)}
@@ -143,6 +156,9 @@ export default function Home() {
             <div>
               <span className="text-indigo-500 text-[7px] font-black uppercase block mb-1">{p.linha}</span>
               <h3 className="font-bold text-slate-100 text-[15px]">{p.titulo}</h3>
+              {termoBusca && trechoDaLetra(p.letra || "", busca) && (
+                <p className="text-slate-400 text-xs italic mt-1">“{trechoDaLetra(p.letra || "", busca)}”</p>
+              )}
             </div>
             <div className="flex gap-2.5">
               {p.link_youtube && <svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg>}
@@ -181,9 +197,14 @@ export default function Home() {
                 )}
               </div>
 
-              <pre translate="no" className="notranslate whitespace-pre-wrap font-serif text-lg italic leading-relaxed text-slate-100 pb-10">
+              <pre translate="no" className="notranslate whitespace-pre-wrap font-serif text-lg italic leading-relaxed text-slate-100 pb-6">
                 {pontoAberto.letra}
               </pre>
+              {pontoAberto.slug && (
+                <a href={`/ponto/${pontoAberto.slug}`} className="inline-block mb-10 bg-white/5 border border-white/10 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-300">
+                  Abrir página do ponto
+                </a>
+              )}
             </div>
           </div>
         </div>
