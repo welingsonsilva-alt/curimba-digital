@@ -16,7 +16,7 @@ export default function Home() {
   const [mostrarExtra, setMostrarExtra] = useState(false);
   
   const [extraMsg, setExtraMsg] = useState("");
-  const [novaSugestao, setNovaSugestao] = useState({ titulo: "", linha: "", letra: "", link_spotify: "", nome_colaborador: "" });
+  const [novaSugestao, setNovaSugestao] = useState({ titulo: "", linha: "", letra: "", link_spotify: "", sugerido_por: "" });
   const [enviando, setEnviando] = useState(false);
 
   async function inicializar() {
@@ -60,7 +60,7 @@ export default function Home() {
     setErroEnvio("");
     const { error } = await supabase
       .from("sugestoes_extras")
-      .insert([{ mensagem: extraMsg.trim(), status: "pendente" }]);
+      .insert([{ mensagem: extraMsg.trim() }]);
     if (error) {
       setErroEnvio("Não consegui enviar agora. Seu texto continua aqui, tente de novo em instantes.");
     } else {
@@ -80,14 +80,13 @@ export default function Home() {
       linha: novaSugestao.linha,
       letra: novaSugestao.letra.trim(),
       link_spotify: novaSugestao.link_spotify.trim() || null,
-      nome_colaborador: novaSugestao.nome_colaborador.trim() || null,
-      status: "pendente",
+      sugerido_por: novaSugestao.sugerido_por.trim() || null,
     }]);
     if (error) {
       setErroEnvio("Não consegui enviar agora. Seus dados continuam aqui, tente de novo em instantes.");
     } else {
       alert("Ponto enviado para análise!");
-      setNovaSugestao({ titulo: "", linha: "", letra: "", link_spotify: "", nome_colaborador: "" });
+      setNovaSugestao({ titulo: "", linha: "", letra: "", link_spotify: "", sugerido_por: "" });
       setMostrarSugestao(false);
     }
     setEnviando(false);
@@ -212,7 +211,7 @@ export default function Home() {
             </select>
             <textarea required rows={5} placeholder="Letra do ponto..." value={novaSugestao.letra} onChange={e => setNovaSugestao({...novaSugestao, letra: e.target.value})} className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white text-sm outline-none resize-none" />
             <input placeholder="Link do Spotify (opcional)" value={novaSugestao.link_spotify} onChange={e => setNovaSugestao({...novaSugestao, link_spotify: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
-            <input placeholder="Seu nome (opcional)" value={novaSugestao.nome_colaborador} onChange={e => setNovaSugestao({...novaSugestao, nome_colaborador: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
+            <input placeholder="Seu nome (opcional)" value={novaSugestao.sugerido_por} onChange={e => setNovaSugestao({...novaSugestao, sugerido_por: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
             {erroEnvio && <p className="text-red-400 text-sm">{erroEnvio}</p>}
             <button type="submit" disabled={enviando} className="bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest disabled:opacity-50">{enviando ? "ENVIANDO..." : "ENVIAR PONTO"}</button>
           </form>

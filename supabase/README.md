@@ -15,16 +15,18 @@ precisa de revisão e aprovação antes de ser aplicada no banco de produção.
 
 Resumo do que ela faz:
 
-- Adiciona `aprovado`, `link_youtube` e `link_spotify` em `pontos`.
-- Adiciona `categoria` em `linhas_trabalho`.
-- Adiciona `link_spotify` em `sugestoes_pontos`.
-- Adiciona `mensagem` em `sugestoes_extras` e libera `tipo` e `nome`
-  para o formulário de melhoria do site.
+- Garante `aprovado`, `link_youtube` e `link_spotify` em `pontos`
+  (já existem; a migration só define o padrão de `aprovado`).
+- Garante `categoria` em `linhas_trabalho` e `link_spotify` em
+  `sugestoes_pontos` (já existem).
+- Admin é quem tem `profiles.tipo_acesso` igual a `master` ou `admin`.
+  Hoje existe 1 perfil, com `tipo_acesso = 'master'`, 61 pontos
+  aprovados e 18 linhas.
 - Liga RLS e cria policies de permissão mínima em `pontos`, `profiles`,
   `linhas_trabalho`, `sugestoes_pontos`, `sugestoes_extras`, `acessos`,
   `lojas`, `terreiros` e `sugestoes_locais`.
-- Remove a possibilidade de um usuário alterar o próprio `role` em
-  `profiles` pela API, fechando a autopromoção a admin.
+- Remove a possibilidade de um usuário alterar o próprio `tipo_acesso`
+  em `profiles` pela API, fechando a autopromoção a master.
 - Ajusta `incrementar_acesso` para funcionar com RLS ligado.
 
 Ela não apaga tabelas nem colunas.
@@ -53,9 +55,9 @@ having count(*) > 1;
 4. Confirmar quem é admin:
 
 ```sql
-select id, role
+select id, tipo_acesso
 from public.profiles
-where role = 'admin';
+where tipo_acesso in ('master', 'admin');
 ```
 
 5. Confirmar se `lojas`, `terreiros` e `sugestoes_locais` são usados por

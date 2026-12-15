@@ -3,7 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 export default function FormSugerir({ onClose, linhas = [] }: any) {
-  const [dados, setDados] = useState({ titulo: "", linha: "", letra: "", nome_colaborador: "", link_spotify: "" });
+  const [dados, setDados] = useState({ titulo: "", linha: "", letra: "", sugerido_por: "", link_spotify: "" });
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
 
@@ -16,9 +16,8 @@ export default function FormSugerir({ onClose, linhas = [] }: any) {
       titulo: dados.titulo.trim(),
       linha: dados.linha,
       letra: dados.letra.trim(),
-      nome_colaborador: dados.nome_colaborador.trim() || null,
+      sugerido_por: dados.sugerido_por.trim() || null,
       link_spotify: dados.link_spotify.trim() || null,
-      status: "pendente",
     }]);
 
     if (!error) {
@@ -70,8 +69,8 @@ export default function FormSugerir({ onClose, linhas = [] }: any) {
         <input
           placeholder="Seu nome ou apelido (Opcional)"
           className="w-full bg-slate-950 p-5 rounded-2xl border border-slate-800 outline-none focus:border-indigo-500 text-white font-bold placeholder:opacity-20"
-          value={dados.nome_colaborador}
-          onChange={e => setDados({...dados, nome_colaborador: e.target.value})}
+          value={dados.sugerido_por}
+          onChange={e => setDados({...dados, sugerido_por: e.target.value})}
         />
 
         <input

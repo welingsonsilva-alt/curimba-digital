@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { normalizarTexto } from "@/lib/texto";
 
 export default function GerenciarLinhas() {
   const [linhas, setLinhas] = useState<any[]>([]);
@@ -58,8 +59,9 @@ export default function GerenciarLinhas() {
   async function adicionarLinha(categoria: string) {
     const nome = prompt("Nome da nova Linha de Trabalho:");
     if (!nome) return;
-    const { error } = await supabase.from("linhas_trabalho").insert([{ 
+    const { error } = await supabase.from("linhas_trabalho").insert([{
       nome: nome.toUpperCase(),
+      slug: normalizarTexto(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
       categoria: categoria === "SEM CATEGORIA" ? null : categoria
     }]);
     if (!error) carregarLinhas();

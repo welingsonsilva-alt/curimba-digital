@@ -36,11 +36,11 @@ export default function AdminPage() {
       // Busca valor atual do contador de acessos
       const { data: acesso } = await supabase
         .from("acessos")
-        .select("visitas")
+        .select("contador")
         .eq("data", hoje)
         .single();
       
-      if (acesso) setAcessosHoje(acesso.visitas || 0);
+      if (acesso) setAcessosHoje(acesso.contador || 0);
 
     } catch (err) {
       console.error("Erro ao carregar dados admin:", err);

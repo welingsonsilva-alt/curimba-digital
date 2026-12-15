@@ -16,7 +16,7 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
     const { data, error } = await supabase
       .from("sugestoes_pontos")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("criado_em", { ascending: false });
 
     if (error) {
       setErro("Não consegui carregar as sugestões agora.");
@@ -65,7 +65,7 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
           >
             <div className="flex flex-col min-w-0">
               <span className="text-[8px] font-black text-indigo-500 uppercase tracking-[0.4em] mb-1">
-                {s.linha} • Enviado por: {s.nome_colaborador || "Anônimo"}
+                {s.linha} • Enviado por: {s.sugerido_por || "Anônimo"}
               </span>
               <h3 className="text-xl font-black text-white tracking-tight uppercase italic truncate leading-tight">
                 {s.titulo}

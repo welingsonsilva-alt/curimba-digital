@@ -3,7 +3,8 @@
 -- Supabase "pontos de umbanda".
 --
 -- O que esta migration faz:
--- 1. Adiciona as colunas que o site ja usa e o banco nao tinha.
+-- 1. Garante as colunas que o site usa (a maioria ja existe) e o
+--    padrao de aprovado para pontos novos.
 -- 2. Liga RLS nas tabelas expostas e cria policies de permissao minima.
 -- 3. Impede que um usuario comum se promova a admin pelo proprio perfil.
 -- 4. Ajusta a funcao de contador de acessos para funcionar com RLS ligado.
@@ -38,16 +39,20 @@ alter table public.sugestoes_pontos
 alter table public.sugestoes_extras
   add column if not exists mensagem text;
 
--- O formulario de melhoria do site envia apenas a mensagem.
-alter table public.sugestoes_extras
-  alter column tipo drop not null,
-  alter column nome drop not null;
+-- Pontos existentes sem marcacao sao tratados como aprovados, e
+-- ponto novo nasce aprovado somente quando o admin cadastra.
+alter table public.pontos
+  alter column aprovado set default true;
+
+update public.pontos
+set aprovado = true
+where aprovado is null;
 
 create index if not exists pontos_aprovado_titulo_idx
   on public.pontos (aprovado, titulo);
 
-create index if not exists sugestoes_pontos_status_created_idx
-  on public.sugestoes_pontos (status, created_at desc);
+create index if not exists sugestoes_pontos_criado_em_idx
+  on public.sugestoes_pontos (criado_em desc);
 
 create unique index if not exists acessos_data_uidx
   on public.acessos (data);
@@ -69,7 +74,7 @@ as $$
     select 1
     from public.profiles
     where profiles.id = auth.uid()
-      and profiles.role = 'admin'
+      and profiles.tipo_acesso in ('master', 'admin')
   );
 $$;
 
@@ -95,8 +100,9 @@ alter table public.sugestoes_locais enable row level security;
 -- ---------------------------------------------------------------------
 
 -- pontos: leitura publica somente de aprovados; escrita somente admin.
-drop policy if exists "Leitura pública de pontos" on public.pontos;
-drop policy if exists "Admin pode tudo em pontos" on public.pontos;
+drop policy if exists "Leitura pública de pontos aprovados" on public.pontos;
+drop policy if exists "Permitir leitura pública de pontos" on public.pontos;
+drop policy if exists "Pontos aprovados são públicos" on public.pontos;
 drop policy if exists "pontos_select_publico_aprovado" on public.pontos;
 drop policy if exists "pontos_admin_tudo" on public.pontos;
 
@@ -114,10 +120,10 @@ create policy "pontos_admin_tudo"
   with check (public.is_admin());
 
 -- profiles: usuario le o proprio perfil. Sem policy de update, ninguem
--- altera o proprio role pela API. Papel de admin e gerenciado somente
--- pelo painel do Supabase ou por SQL de servico.
-drop policy if exists "Usuário vê o próprio perfil" on public.profiles;
-drop policy if exists "Usuário atualiza o próprio perfil" on public.profiles;
+-- altera o proprio tipo_acesso pela API. Quem e master e gerenciado
+-- somente pelo painel do Supabase ou por SQL de servico.
+drop policy if exists "Usuário pode ver seu próprio perfil" on public.profiles;
+drop policy if exists "Usuário pode atualizar seu próprio perfil" on public.profiles;
 drop policy if exists "profiles_select_proprio" on public.profiles;
 drop policy if exists "profiles_admin_select" on public.profiles;
 
@@ -150,7 +156,7 @@ create policy "linhas_admin_tudo"
   using (public.is_admin())
   with check (public.is_admin());
 
--- sugestoes_pontos: publico somente insere como pendente; admin gerencia.
+-- sugestoes_pontos: publico somente insere; admin gerencia.
 drop policy if exists "sugestoes_pontos_insert_publico" on public.sugestoes_pontos;
 drop policy if exists "sugestoes_pontos_admin_tudo" on public.sugestoes_pontos;
 
@@ -158,7 +164,7 @@ create policy "sugestoes_pontos_insert_publico"
   on public.sugestoes_pontos
   for insert
   to anon, authenticated
-  with check (coalesce(status, 'pendente') = 'pendente');
+  with check (true);
 
 create policy "sugestoes_pontos_admin_tudo"
   on public.sugestoes_pontos
@@ -167,7 +173,7 @@ create policy "sugestoes_pontos_admin_tudo"
   using (public.is_admin())
   with check (public.is_admin());
 
--- sugestoes_extras: publico somente insere como pendente; admin gerencia.
+-- sugestoes_extras: publico somente insere; admin gerencia.
 drop policy if exists "sugestoes_extras_insert_publico" on public.sugestoes_extras;
 drop policy if exists "sugestoes_extras_admin_tudo" on public.sugestoes_extras;
 
@@ -175,7 +181,7 @@ create policy "sugestoes_extras_insert_publico"
   on public.sugestoes_extras
   for insert
   to anon, authenticated
-  with check (coalesce(status, 'pendente') = 'pendente');
+  with check (true);
 
 create policy "sugestoes_extras_admin_tudo"
   on public.sugestoes_extras
@@ -303,10 +309,10 @@ begin
     dia := hoje;
   end if;
 
-  insert into public.acessos (data, visitas)
+  insert into public.acessos (data, contador)
   values (dia, 1)
   on conflict (data)
-  do update set visitas = coalesce(public.acessos.visitas, 0) + 1;
+  do update set contador = coalesce(public.acessos.contador, 0) + 1;
 end;
 $$;
 
