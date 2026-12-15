@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { normalizarTexto, trechoDaLetra } from "@/lib/texto";
 import GravadorAudio from "@/components/GravadorAudio";
 import { enviarAudioSugerido, urlPublicaAudio } from "@/lib/audio";
+import { urlEmbedSpotify, urlEmbedYoutube } from "@/lib/embeds";
 import {
   alternarFavorito,
   alternarListaGira,
@@ -188,7 +189,13 @@ export default function Home() {
               <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
               <button onClick={() => setVista("lista")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
               {listaGira.length > 0 && (
-                <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white">▶ Modo gira</a>
+                <>
+                  <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white">▶ Modo gira</a>
+                  <a href="/playlist?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-red-600 text-white">♫ Ouvir playlist</a>
+                </>
+              )}
+              {favoritos.length > 0 && (
+                <a href="/playlist?fonte=favoritos" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-white/5 border border-white/10 text-slate-300">♫ Playlist dos favoritos</a>
               )}
             </div>
          </div>
@@ -284,6 +291,24 @@ export default function Home() {
                 )}
               </div>
 
+              {urlEmbedYoutube(pontoAberto.link_youtube) && (
+                <iframe
+                  src={urlEmbedYoutube(pontoAberto.link_youtube) || undefined}
+                  title={pontoAberto.titulo}
+                  allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  className="w-full aspect-video rounded-2xl border-0 mb-8"
+                />
+              )}
+              {urlEmbedSpotify(pontoAberto.link_spotify) && (
+                <iframe
+                  src={urlEmbedSpotify(pontoAberto.link_spotify) || undefined}
+                  title={pontoAberto.titulo}
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                  className="w-full h-[152px] rounded-2xl border-0 mb-8"
+                />
+              )}
               {urlPublicaAudio(pontoAberto.audio_path) && (
                 <audio controls src={urlPublicaAudio(pontoAberto.audio_path) || undefined} className="w-full mb-8" />
               )}
