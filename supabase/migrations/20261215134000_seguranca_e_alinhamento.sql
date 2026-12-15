@@ -103,6 +103,9 @@ alter table public.sugestoes_locais enable row level security;
 drop policy if exists "Leitura pública de pontos aprovados" on public.pontos;
 drop policy if exists "Permitir leitura pública de pontos" on public.pontos;
 drop policy if exists "Pontos aprovados são públicos" on public.pontos;
+drop policy if exists "Permitir leitura publica dos pontos" on public.pontos;
+drop policy if exists "Permitir leitura pública" on public.pontos;
+drop policy if exists "Permitir leitura pública de pontos aprovados" on public.pontos;
 drop policy if exists "pontos_select_publico_aprovado" on public.pontos;
 drop policy if exists "pontos_admin_tudo" on public.pontos;
 
@@ -124,6 +127,7 @@ create policy "pontos_admin_tudo"
 -- somente pelo painel do Supabase ou por SQL de servico.
 drop policy if exists "Usuário pode ver seu próprio perfil" on public.profiles;
 drop policy if exists "Usuário pode atualizar seu próprio perfil" on public.profiles;
+drop policy if exists "Perfis são privados" on public.profiles;
 drop policy if exists "profiles_select_proprio" on public.profiles;
 drop policy if exists "profiles_admin_select" on public.profiles;
 
