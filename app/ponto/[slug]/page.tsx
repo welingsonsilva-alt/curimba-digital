@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import AcoesPonto from "@/components/AcoesPonto";
 import { supabase } from "@/lib/supabase";
+import { urlPublicaAudio } from "@/lib/audio";
 
 export const revalidate = 3600;
 
@@ -105,6 +106,15 @@ export default async function PontoPage({
             </a>
           )}
         </div>
+
+        {urlPublicaAudio(ponto.audio_path) && (
+          <div className="mb-8 text-center">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+              🎙️ Ponto cantado
+            </p>
+            <audio controls src={urlPublicaAudio(ponto.audio_path) || undefined} className="w-full" />
+          </div>
+        )}
 
         <pre
           translate="no"

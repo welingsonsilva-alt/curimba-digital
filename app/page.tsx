@@ -2,6 +2,10 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { normalizarTexto, trechoDaLetra } from "@/lib/texto";
+import GravadorAudio from "@/components/GravadorAudio";
+import { enviarAudioSugerido, urlPublicaAudio } from "@/lib/audio";
+import { urlEmbedSpotify, urlEmbedYoutube } from "@/lib/embeds";
+import { enviarBiblioteca, sincronizarBiblioteca } from "@/lib/sincronizacao";
 import {
   alternarFavorito,
   alternarListaGira,
@@ -34,6 +38,7 @@ export default function Home() {
   const [listaGira, setListaGira] = useState<string[]>([]);
   const [vista, setVista] = useState<"todos" | "favoritos" | "lista">("todos");
   const [avisoOffline, setAvisoOffline] = useState("");
+  const [audioSugerido, setAudioSugerido] = useState<Blob | null>(null);
 
   async function inicializar() {
     setCarregando(true);
@@ -65,6 +70,12 @@ export default function Home() {
   useEffect(() => {
     setFavoritos(lerFavoritos());
     setListaGira(lerListaGira());
+    sincronizarBiblioteca().then((resultado) => {
+      if (resultado) {
+        setFavoritos(resultado.favoritos);
+        setListaGira(resultado.listaGira);
+      }
+    });
     inicializar();
 
     // Conta no maximo uma visita por sessao do navegador.
@@ -103,18 +114,30 @@ export default function Home() {
     e.preventDefault();
     setEnviando(true);
     setErroEnvio("");
+    let audioPath: string | null = null;
+    if (audioSugerido) {
+      try {
+        audioPath = await enviarAudioSugerido(audioSugerido);
+      } catch {
+        setErroEnvio("Não consegui enviar o áudio agora. Sua gravação continua aqui, tente de novo.");
+        setEnviando(false);
+        return;
+      }
+    }
     const { error } = await supabase.from("sugestoes_pontos").insert([{
       titulo: novaSugestao.titulo.trim(),
       linha: novaSugestao.linha,
       letra: novaSugestao.letra.trim(),
       link_spotify: novaSugestao.link_spotify.trim() || null,
       sugerido_por: novaSugestao.sugerido_por.trim() || null,
+      audio_path: audioPath,
     }]);
     if (error) {
       setErroEnvio("Não consegui enviar agora. Seus dados continuam aqui, tente de novo em instantes.");
     } else {
       alert("Ponto enviado para análise!");
       setNovaSugestao({ titulo: "", linha: "", letra: "", link_spotify: "", sugerido_por: "" });
+      setAudioSugerido(null);
       setMostrarSugestao(false);
     }
     setEnviando(false);
@@ -157,6 +180,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex gap-2">
+                <a href="/conta" className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Conta</a>
                 <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
                 <button onClick={() => { setErroEnvio(""); setMostrarSugestao(true); }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20">Indicar Ponto +</button>
               </div>
@@ -169,11 +193,17 @@ export default function Home() {
                </select>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
-              <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
-              <button onClick={() => setVista("lista")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
+              <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
+              <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
+              <button onClick={() => setVista("lista")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
               {listaGira.length > 0 && (
-                <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white">▶ Modo gira</a>
+                <>
+                  <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-500 hover:shadow-lg hover:shadow-emerald-600/40">▶ Modo gira</a>
+                  <a href="/playlist?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-red-600 text-white transition-all duration-200 hover:scale-105 hover:bg-red-500 hover:shadow-lg hover:shadow-red-600/40">♫ Ouvir playlist</a>
+                </>
+              )}
+              {favoritos.length > 0 && (
+                <a href="/playlist?fonte=favoritos" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-white/5 border border-white/10 text-slate-300">♫ Playlist dos favoritos</a>
               )}
             </div>
          </div>
@@ -186,7 +216,11 @@ export default function Home() {
         {vista === "lista" && listaGira.length > 0 && (
           <div className="flex justify-between items-center px-1 py-2">
             <p className="text-slate-400 text-xs">Ordem da gira. Use as setas para ajustar.</p>
-            <button onClick={() => setListaGira(limparListaGira())} className="text-red-400 text-[9px] font-black uppercase">Limpar lista</button>
+            <button onClick={() => {
+              const proximos = limparListaGira();
+              setListaGira(proximos);
+              enviarBiblioteca(favoritos, proximos);
+            }} className="text-red-400 text-[9px] font-black uppercase">Limpar lista</button>
           </div>
         )}
         {carregando && (
@@ -217,22 +251,39 @@ export default function Home() {
             <div className="flex items-center gap-2 shrink-0">
               {vista === "lista" && (
                 <>
-                  <button aria-label="Subir na lista" onClick={() => setListaGira(moverNaListaGira(p.slug || "", -1))} className="text-slate-400 px-1">↑</button>
-                  <button aria-label="Descer na lista" onClick={() => setListaGira(moverNaListaGira(p.slug || "", 1))} className="text-slate-400 px-1">↓</button>
+                  <button aria-label="Subir na lista" onClick={() => {
+                    const proximos = moverNaListaGira(p.slug || "", -1);
+                    setListaGira(proximos);
+                    enviarBiblioteca(favoritos, proximos);
+                  }} className="text-slate-400 px-1">↑</button>
+                  <button aria-label="Descer na lista" onClick={() => {
+                    const proximos = moverNaListaGira(p.slug || "", 1);
+                    setListaGira(proximos);
+                    enviarBiblioteca(favoritos, proximos);
+                  }} className="text-slate-400 px-1">↓</button>
                 </>
               )}
               <button
                 aria-label={p.slug !== undefined && favoritos.includes(p.slug) ? "Remover dos favoritos" : "Favoritar"}
-                onClick={() => setFavoritos(alternarFavorito(p.slug || ""))}
-                className={`text-lg leading-none ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600"}`}
+                onClick={() => {
+                  const proximos = alternarFavorito(p.slug || "");
+                  setFavoritos(proximos);
+                  enviarBiblioteca(proximos, listaGira);
+                }}
+                className={`text-lg leading-none p-1 rounded-full transition-all duration-200 hover:scale-125 hover:bg-amber-400/10 cursor-pointer ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}`}
               >★</button>
               <button
-                onClick={() => setListaGira(alternarListaGira(p.slug || ""))}
-                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
+                onClick={() => {
+                  const proximos = alternarListaGira(p.slug || "");
+                  setListaGira(proximos);
+                  enviarBiblioteca(favoritos, proximos);
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-150 cursor-pointer ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
               >{p.slug !== undefined && listaGira.includes(p.slug) ? "Na gira ✓" : "+ Gira"}</button>
-            <div className="flex gap-2.5">
-              {p.link_youtube && <svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg>}
-              {p.link_spotify && <svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg>}
+            <div className="flex gap-2.5 items-center">
+              {p.audio_path && <span title="Tem áudio gravado" className="text-base">🎙️</span>}
+              {p.link_youtube && <button aria-label="Ouvir no YouTube" title="Ouvir no YouTube" onClick={() => abrirLink(p.link_youtube)} className="p-1.5 rounded-full transition-all duration-200 hover:bg-red-600/20 hover:scale-125 hover:shadow-lg hover:shadow-red-600/30 cursor-pointer"><svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg></button>}
+              {p.link_spotify && <button aria-label="Ouvir no Spotify" title="Ouvir no Spotify" onClick={() => abrirLink(p.link_spotify)} className="p-1.5 rounded-full transition-all duration-200 hover:bg-green-500/20 hover:scale-125 hover:shadow-lg hover:shadow-green-500/30 cursor-pointer"><svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg></button>}
             </div>
             </div>
           </div>
@@ -268,6 +319,27 @@ export default function Home() {
                 )}
               </div>
 
+              {urlEmbedYoutube(pontoAberto.link_youtube) && (
+                <iframe
+                  src={urlEmbedYoutube(pontoAberto.link_youtube) || undefined}
+                  title={pontoAberto.titulo}
+                  allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  className="w-full aspect-video rounded-2xl border-0 mb-8"
+                />
+              )}
+              {urlEmbedSpotify(pontoAberto.link_spotify) && (
+                <iframe
+                  src={urlEmbedSpotify(pontoAberto.link_spotify) || undefined}
+                  title={pontoAberto.titulo}
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                  className="w-full h-[152px] rounded-2xl border-0 mb-8"
+                />
+              )}
+              {urlPublicaAudio(pontoAberto.audio_path) && (
+                <audio controls src={urlPublicaAudio(pontoAberto.audio_path) || undefined} className="w-full mb-8" />
+              )}
               <pre translate="no" className="notranslate whitespace-pre-wrap font-serif text-lg italic leading-relaxed text-slate-100 pb-6">
                 {pontoAberto.letra}
               </pre>
@@ -294,7 +366,7 @@ export default function Home() {
 
       {mostrarSugestao && (
         <div className="fixed inset-0 z-[110] bg-black/95 flex items-center justify-center p-4">
-          <form onSubmit={enviarSugestao} className="bg-[#0B1120] border border-white/10 rounded-[2rem] w-full max-w-md p-8 flex flex-col gap-4">
+          <form onSubmit={enviarSugestao} className="bg-[#0B1120] border border-white/10 rounded-[2rem] w-full max-w-md p-8 flex flex-col gap-4 max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-center"><h2 className="text-lg font-black uppercase italic text-white tracking-tighter">Indicar Ponto</h2><button type="button" onClick={() => setMostrarSugestao(false)} className="text-slate-500 text-2xl">✕</button></div>
             <input required placeholder="Título do Ponto" value={novaSugestao.titulo} onChange={e => setNovaSugestao({...novaSugestao, titulo: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
             <select required value={novaSugestao.linha} onChange={e => setNovaSugestao({...novaSugestao, linha: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-[10px] font-black uppercase outline-none">
@@ -303,6 +375,7 @@ export default function Home() {
             </select>
             <textarea required rows={5} placeholder="Letra do ponto..." value={novaSugestao.letra} onChange={e => setNovaSugestao({...novaSugestao, letra: e.target.value})} className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white text-sm outline-none resize-none" />
             <input placeholder="Link do Spotify (opcional)" value={novaSugestao.link_spotify} onChange={e => setNovaSugestao({...novaSugestao, link_spotify: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
+            <GravadorAudio audio={audioSugerido} onChange={setAudioSugerido} />
             <input placeholder="Seu nome (opcional)" value={novaSugestao.sugerido_por} onChange={e => setNovaSugestao({...novaSugestao, sugerido_por: e.target.value})} className="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-sm outline-none" />
             {erroEnvio && <p className="text-red-400 text-sm">{erroEnvio}</p>}
             <button type="submit" disabled={enviando} className="bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest disabled:opacity-50">{enviando ? "ENVIANDO..." : "ENVIAR PONTO"}</button>

@@ -93,3 +93,11 @@ export function lerCacheBiblioteca(): CacheBiblioteca | null {
     return null;
   }
 }
+
+export function gravarFavoritos(favoritos: string[]) {
+  gravarLista(CHAVE_FAVORITOS, favoritos);
+}
+
+export function gravarListaGira(lista: string[]) {
+  gravarLista(CHAVE_LISTA_GIRA, lista);
+}

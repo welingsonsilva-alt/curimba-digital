@@ -55,7 +55,19 @@ export default function AdminPage() {
       
       if (!session) {
         router.push("/login");
-      } else {
+        return;
+      }
+      const { data: perfil } = await supabase
+        .from("profiles")
+        .select("tipo_acesso")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      if (!perfil || !["master", "admin"].includes(perfil.tipo_acesso)) {
+        router.push("/conta");
+        return;
+      }
+      {
+
         await carregarDadosAdmin();
         setLoading(false);
       }
