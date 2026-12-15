@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { LinhaTrabalho } from "@/lib/tipos";
+import GravadorAudio from "@/components/GravadorAudio";
+import { enviarAudioSugerido } from "@/lib/audio";
 
 interface FormSugerirProps {
   onClose?: () => void;
@@ -12,18 +14,30 @@ export default function FormSugerir({ onClose, linhas = [] }: FormSugerirProps) 
   const [dados, setDados] = useState({ titulo: "", linha: "", letra: "", sugerido_por: "", link_spotify: "" });
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [audioSugerido, setAudioSugerido] = useState<Blob | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnviando(true);
 
     setErro("");
+    let audioPath: string | null = null;
+    if (audioSugerido) {
+      try {
+        audioPath = await enviarAudioSugerido(audioSugerido);
+      } catch {
+        setErro("Não consegui enviar o áudio agora. Sua gravação continua aqui, tente de novo.");
+        setEnviando(false);
+        return;
+      }
+    }
     const { error } = await supabase.from("sugestoes_pontos").insert([{
       titulo: dados.titulo.trim(),
       linha: dados.linha,
       letra: dados.letra.trim(),
       sugerido_por: dados.sugerido_por.trim() || null,
       link_spotify: dados.link_spotify.trim() || null,
+      audio_path: audioPath,
     }]);
 
     if (!error) {
@@ -87,6 +101,7 @@ export default function FormSugerir({ onClose, linhas = [] }: FormSugerirProps) 
         />
 
         {erro && <p className="text-red-400 text-sm">{erro}</p>}
+        <GravadorAudio audio={audioSugerido} onChange={setAudioSugerido} />
 
         <button
           type="submit"

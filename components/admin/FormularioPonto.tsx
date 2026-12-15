@@ -104,6 +104,7 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
       const linhaSelecionada = linhas.find((item) => item.nome === dados.linha);
       const corpoRequisicao: Record<string, string | boolean | null> = {
         linha_id: linhaSelecionada?.id || null,
+        audio_path: pontoInicial?.audio_path || null,
         slug,
         titulo: tituloTrim,
         linha: dados.linha,

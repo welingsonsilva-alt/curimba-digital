@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { SugestaoPonto } from "@/lib/tipos";
+import { urlPublicaAudio } from "@/lib/audio";
 
 interface GerenciarSugestoesProps {
   onEdit: (sugestao: SugestaoPonto) => void;
@@ -71,6 +72,9 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
               <h3 className="text-xl font-black text-white tracking-tight uppercase italic truncate leading-tight">
                 {s.titulo}
               </h3>
+              {urlPublicaAudio(s.audio_path) && (
+                <audio controls src={urlPublicaAudio(s.audio_path) || undefined} className="w-full max-w-xs mt-3" />
+              )}
             </div>
 
             <div className="flex items-center gap-3 flex-shrink-0">

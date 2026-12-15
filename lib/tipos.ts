@@ -14,6 +14,7 @@ export interface Ponto {
   tags?: string | null;
   imagem_url?: string | null;
   link_spotify?: string | null;
+  audio_path?: string | null;
 }
 
 export interface LinhaTrabalho {
@@ -39,6 +40,7 @@ export interface SugestaoPonto {
   autor?: string | null;
   aprovado?: boolean | null;
   slug?: string;
+  audio_path?: string | null;
 }
 
 export interface SugestaoExtra {
