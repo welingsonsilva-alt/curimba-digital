@@ -185,13 +185,13 @@ export default function Home() {
                </select>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
-              <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
-              <button onClick={() => setVista("lista")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
+              <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
+              <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
+              <button onClick={() => setVista("lista")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
               {listaGira.length > 0 && (
                 <>
-                  <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white">▶ Modo gira</a>
-                  <a href="/playlist?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-red-600 text-white">♫ Ouvir playlist</a>
+                  <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-500 hover:shadow-lg hover:shadow-emerald-600/40">▶ Modo gira</a>
+                  <a href="/playlist?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-red-600 text-white transition-all duration-200 hover:scale-105 hover:bg-red-500 hover:shadow-lg hover:shadow-red-600/40">♫ Ouvir playlist</a>
                 </>
               )}
               {favoritos.length > 0 && (
@@ -246,16 +246,16 @@ export default function Home() {
               <button
                 aria-label={p.slug !== undefined && favoritos.includes(p.slug) ? "Remover dos favoritos" : "Favoritar"}
                 onClick={() => setFavoritos(alternarFavorito(p.slug || ""))}
-                className={`text-lg leading-none ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600"}`}
+                className={`text-lg leading-none p-1 rounded-full transition-all duration-200 hover:scale-125 hover:bg-amber-400/10 cursor-pointer ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}`}
               >★</button>
               <button
                 onClick={() => setListaGira(alternarListaGira(p.slug || ""))}
-                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
+                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-150 cursor-pointer ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
               >{p.slug !== undefined && listaGira.includes(p.slug) ? "Na gira ✓" : "+ Gira"}</button>
             <div className="flex gap-2.5 items-center">
               {p.audio_path && <span title="Tem áudio gravado" className="text-base">🎙️</span>}
-              {p.link_youtube && <button aria-label="Ouvir no YouTube" onClick={() => abrirLink(p.link_youtube)} className="p-1"><svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg></button>}
-              {p.link_spotify && <button aria-label="Ouvir no Spotify" onClick={() => abrirLink(p.link_spotify)} className="p-1"><svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg></button>}
+              {p.link_youtube && <button aria-label="Ouvir no YouTube" title="Ouvir no YouTube" onClick={() => abrirLink(p.link_youtube)} className="p-1.5 rounded-full transition-all duration-200 hover:bg-red-600/20 hover:scale-125 hover:shadow-lg hover:shadow-red-600/30 cursor-pointer"><svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg></button>}
+              {p.link_spotify && <button aria-label="Ouvir no Spotify" title="Ouvir no Spotify" onClick={() => abrirLink(p.link_spotify)} className="p-1.5 rounded-full transition-all duration-200 hover:bg-green-500/20 hover:scale-125 hover:shadow-lg hover:shadow-green-500/30 cursor-pointer"><svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg></button>}
             </div>
             </div>
           </div>
