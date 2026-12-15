@@ -8,6 +8,8 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [enviandoReset, setEnviandoReset] = useState(false);
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -20,6 +22,25 @@ export default function LoginForm() {
       router.push("/admin"); // Manda para o painel se der certo
     }
   };
+
+  async function esqueciSenha() {
+    if (!email.trim()) {
+      setErro("Digite seu e-mail primeiro, depois toque em esqueci minha senha.");
+      return;
+    }
+    setEnviandoReset(true);
+    setErro("");
+    setAviso("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    });
+    if (error) {
+      setErro("Não consegui enviar o e-mail de redefinição agora. Tente de novo em instantes.");
+    } else {
+      setAviso("Se esse e-mail tiver acesso ao painel, o link para criar uma nova senha foi enviado. Confira também o spam.");
+    }
+    setEnviandoReset(false);
+  }
 
   return (
     <div className="max-w-md mx-auto mt-20 p-8 bg-white rounded-2xl shadow-xl border border-gray-100">
@@ -42,8 +63,17 @@ export default function LoginForm() {
           required
         />
         {erro && <p className="text-red-500 text-sm font-bold">{erro}</p>}
+        {aviso && <p className="text-emerald-600 text-sm font-bold">{aviso}</p>}
         <button className="w-full bg-indigo-600 text-white p-3 rounded-lg font-bold hover:bg-indigo-700 transition">
           Entrar no Painel
+        </button>
+        <button
+          type="button"
+          onClick={esqueciSenha}
+          disabled={enviandoReset}
+          className="w-full text-indigo-600 text-sm font-bold hover:underline disabled:opacity-50"
+        >
+          {enviandoReset ? "Enviando..." : "Esqueci minha senha"}
         </button>
       </form>
     </div>
