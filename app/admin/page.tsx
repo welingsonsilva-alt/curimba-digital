@@ -40,7 +40,7 @@ export default function AdminPage() {
         .eq("data", hoje)
         .single();
       
-      if (acesso) setAcessosHoje(acesso.contador);
+      if (acesso) setAcessosHoje(acesso.contador || 0);
 
     } catch (err) {
       console.error("Erro ao carregar dados admin:", err);
@@ -135,8 +135,8 @@ export default function AdminPage() {
             <FormularioPonto 
               pontoInicial={pontoParaEditar} 
               onClose={() => {
-                // Se o ponto tinha data de criação, ele era uma sugestão, então volta para a aba sugestões
-                const eraSugestao = !!(pontoParaEditar?.criado_em || pontoParaEditar?.created_at);
+                // Sugestao pendente nao tem aprovado=true; ponto oficial tem.
+                const eraSugestao = pontoParaEditar?.aprovado !== true;
                 setAbaAtiva(eraSugestao ? "sugestoes" : "pontos");
                 setPontoParaEditar(null);
                 carregarDadosAdmin();

@@ -9,6 +9,7 @@ interface GerenciarSugestoesProps {
 export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) {
   const [sugestoes, setSugestoes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState("");
 
   const carregarSugestoes = async () => {
     setLoading(true);
@@ -17,7 +18,10 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
       .select("*")
       .order("criado_em", { ascending: false });
 
-    if (!error) {
+    if (error) {
+      setErro("Não consegui carregar as sugestões agora.");
+    } else {
+      setErro("");
       setSugestoes(data || []);
     }
     setLoading(false);
@@ -87,7 +91,9 @@ export default function GerenciarSugestoes({ onEdit }: GerenciarSugestoesProps) 
         ))}
       </div>
       
-      {sugestoes.length === 0 && (
+      {erro && <p className="text-red-400 text-sm">{erro}</p>}
+
+      {!erro && sugestoes.length === 0 && (
         <div className="text-center py-32 border-2 border-dashed border-slate-800/50 rounded-[50px] opacity-30">
           <p className="text-[10px] font-black tracking-[0.5em] uppercase text-slate-500">Nenhuma sugestão na fila</p>
         </div>

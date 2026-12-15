@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { normalizarTexto } from "@/lib/texto";
 
 export default function GerenciarLinhas() {
   const [linhas, setLinhas] = useState<any[]>([]);
@@ -14,7 +15,18 @@ export default function GerenciarLinhas() {
 
   async function carregarLinhas() {
     const { data } = await supabase.from("linhas_trabalho").select("*").order("nome");
-    if (data) setLinhas(data);
+    if (data) {
+      setLinhas(data);
+      // Mantem as colunas padrao e mostra qualquer categoria que ja
+      // exista no banco, alem de uma coluna para linhas sem categoria.
+      const categoriasDoBanco = Array.from(
+        new Set(data.map((linha) => linha.categoria).filter(Boolean))
+      ) as string[];
+      const base = ["ORIXÁS", "EXU", "ENTIDADES"];
+      const extras = categoriasDoBanco.filter((categoria) => !base.includes(categoria));
+      const temSemCategoria = data.some((linha) => !linha.categoria);
+      setColunas([...base, ...extras, ...(temSemCategoria ? ["SEM CATEGORIA"] : [])]);
+    }
     setLoading(false);
   }
 
@@ -27,14 +39,16 @@ export default function GerenciarLinhas() {
   const onDrop = async (e: React.DragEvent, novaCategoria: string) => {
     const id = e.dataTransfer.getData("linhaId");
     
+    const categoriaBanco = novaCategoria === "SEM CATEGORIA" ? null : novaCategoria;
+
     // Atualiza visualmente primeiro (Otimismo)
-    const novasLinhas = linhas.map(l => l.id === id ? { ...l, categoria: novaCategoria } : l);
+    const novasLinhas = linhas.map(l => l.id === id ? { ...l, categoria: categoriaBanco } : l);
     setLinhas(novasLinhas);
 
     // Salva no Banco
     const { error } = await supabase
       .from("linhas_trabalho")
-      .update({ categoria: novaCategoria })
+      .update({ categoria: categoriaBanco })
       .eq("id", id);
     
     if (error) carregarLinhas(); // Se der erro, volta ao estado original
@@ -45,9 +59,10 @@ export default function GerenciarLinhas() {
   async function adicionarLinha(categoria: string) {
     const nome = prompt("Nome da nova Linha de Trabalho:");
     if (!nome) return;
-    const { error } = await supabase.from("linhas_trabalho").insert([{ 
-      nome: nome.toUpperCase(), 
-      categoria: categoria 
+    const { error } = await supabase.from("linhas_trabalho").insert([{
+      nome: nome.toUpperCase(),
+      slug: normalizarTexto(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      categoria: categoria === "SEM CATEGORIA" ? null : categoria
     }]);
     if (!error) carregarLinhas();
   }
@@ -85,12 +100,12 @@ export default function GerenciarLinhas() {
             <div className="flex justify-between items-center px-2 mb-2">
               <span className="text-[10px] font-black text-indigo-500 tracking-widest">{col}</span>
               <span className="text-[9px] font-bold text-slate-700">
-                {linhas.filter(l => l.categoria === col).length}
+                {linhas.filter(l => (l.categoria || "SEM CATEGORIA") === col).length}
               </span>
             </div>
 
             {/* Cards da Coluna */}
-            {linhas.filter(l => l.categoria === col).map((l) => (
+            {linhas.filter(l => (l.categoria || "SEM CATEGORIA") === col).map((l) => (
               <div 
                 key={l.id}
                 draggable
