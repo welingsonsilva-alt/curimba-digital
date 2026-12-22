@@ -15,8 +15,23 @@ export default function ContaPage() {
   const [enviando, setEnviando] = useState(false);
   const [usuarioEmail, setUsuarioEmail] = useState<string | null>(null);
   const [resumo, setResumo] = useState("");
+  const [ehAdmin, setEhAdmin] = useState(false);
+
+  async function verificarAdmin() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return false;
+    const { data: perfil } = await supabase
+      .from("profiles")
+      .select("tipo_acesso")
+      .eq("id", session.user.id)
+      .maybeSingle();
+    const admin = !!perfil && ["master", "admin"].includes(perfil.tipo_acesso);
+    setEhAdmin(admin);
+    return admin;
+  }
 
   useEffect(() => {
+    verificarAdmin();
     sincronizarBiblioteca().then((resultado) => {
       if (resultado) {
         setUsuarioEmail(resultado.email);
@@ -77,6 +92,10 @@ export default function ContaPage() {
             `${resultado.favoritos.length} favorito(s) e ${resultado.listaGira.length} ponto(s) na lista da gira, sincronizados.`
           );
         }
+        if (await verificarAdmin()) {
+          window.location.href = "/admin";
+          return;
+        }
       }
     }
     setEnviando(false);
@@ -128,6 +147,14 @@ export default function ContaPage() {
               Você está na conta <strong className="text-white">{usuarioEmail}</strong>
             </p>
             {resumo && <p className="text-emerald-300 text-sm">{resumo}</p>}
+            {ehAdmin && (
+              <Link
+                href="/admin"
+                className="block bg-amber-500 py-4 rounded-xl text-black font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-amber-400"
+              >
+                Painel do administrador
+              </Link>
+            )}
             <Link
               href="/meus-pontos"
               className="block bg-emerald-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-emerald-500"
