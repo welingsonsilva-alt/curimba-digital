@@ -284,17 +284,15 @@ export default function Home() {
               ))}
             </nav>
             {filtroLinha !== "TODOS" && subpastas.length > 0 && (
-              <nav aria-label="Subpastas por entidade" className="flex flex-wrap gap-1.5 pl-3 border-l-2 border-indigo-500/40">
-                <button onClick={() => setFiltroEntidade("TODAS")} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === "TODAS" ? "bg-amber-500 border-amber-400 text-black shadow-lg shadow-amber-500/30" : "bg-white/[0.04] border-amber-500/30 text-amber-200 hover:bg-white/10"}`}>
-                  <span className="text-[10px] font-black uppercase tracking-widest">Todas</span>
-                </button>
-                {subpastas.map(([nome, qtd]) => (
-                  <button key={nome} onClick={() => setFiltroEntidade(nome)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === nome ? "bg-amber-500 border-amber-400 text-black shadow-lg shadow-amber-500/30" : "bg-white/[0.04] border-amber-500/30 text-amber-200 hover:bg-white/10"}`}>
-                    <span className="text-[10px] font-black uppercase tracking-widest">{nome}</span>
-                    <span className={`text-[9px] font-bold ${filtroEntidade === nome ? "text-black/70" : "text-slate-500"}`}>({qtd})</span>
-                  </button>
-                ))}
-              </nav>
+              <div className="ml-2 pl-4 border-l-2 border-dashed border-amber-500/50 bg-amber-500/[0.04] rounded-r-2xl py-2 pr-2">
+                <p className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-400/80 mb-1.5">↳ Entidades de {filtroLinha}</p>
+                <nav aria-label="Subpastas por entidade" className="flex flex-wrap gap-1.5">
+                  <button onClick={() => setFiltroEntidade("TODAS")} className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === "TODAS" ? "bg-amber-500 border-amber-400 text-black" : "bg-transparent border-dashed border-amber-500/50 text-amber-200 hover:bg-amber-500/10"}`}>Todas</button>
+                  {subpastas.map(([nome, qtd]) => (
+                    <button key={nome} onClick={() => setFiltroEntidade(nome)} className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === nome ? "bg-amber-500 border-amber-400 text-black" : "bg-transparent border-dashed border-amber-500/50 text-amber-200 hover:bg-amber-500/10"}`}>{nome} <span className="opacity-60">({qtd})</span></button>
+                  ))}
+                </nav>
+              </div>
             )}
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
