@@ -17,6 +17,7 @@ import {
   salvarCacheBiblioteca,
 } from "@/lib/biblioteca-local";
 import type { LinhaTrabalho, Ponto } from "@/lib/tipos";
+import { corDaLinha, linkWhatsApp } from "@/lib/cores";
 
 export default function Home() {
   const [pontos, setPontos] = useState<Ponto[]>([]);
@@ -209,8 +210,9 @@ export default function Home() {
               <div className="flex items-center gap-3">
                 <img src="/logo.png" className="w-12 h-12 md:w-16 md:h-16 object-contain" alt="Logo" />
                 <div>
-                  <h1 className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-500 leading-none mb-1">Curimba</h1>
-                  <h2 className="text-xl md:text-2xl font-black uppercase italic tracking-tighter text-white leading-none">Digital</h2>
+                  <h1 className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-400 leading-none mb-1">Curimba</h1>
+                  <h2 className="text-xl md:text-2xl font-black uppercase italic tracking-tighter leading-none bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 bg-clip-text text-transparent">Digital</h2>
+                <p className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">Biblioteca de pontos de Umbanda</p>
                 </div>
               </div>
               <div className="flex gap-2 items-center relative">
@@ -342,9 +344,9 @@ export default function Home() {
           </p>
         )}
         {!carregando && !erroCarregar && filtrados.map(p => (
-          <div key={p.id} className="group bg-white/[0.02] border border-white/5 p-4 rounded-2xl hover:bg-white/[0.04] transition-all flex justify-between items-center gap-3">
+          <div key={p.id} style={{ borderLeft: `3px solid ${corDaLinha(p.linha)}` }} className="group bg-white/[0.02] border border-white/5 p-4 rounded-2xl hover:bg-white/[0.04] hover:shadow-lg hover:shadow-black/40 transition-all flex justify-between items-center gap-3">
             <button onClick={() => setPontoAberto(p)} className="flex-1 text-left min-w-0">
-              <span className="text-indigo-500 text-[7px] font-black uppercase block mb-1">{p.linha}</span>
+              <span style={{ color: corDaLinha(p.linha) }} className="text-[8px] font-black uppercase tracking-widest block mb-1">{p.linha}{p.entidade ? ` · ${p.entidade}` : ""}</span>
               <h3 className="font-bold text-slate-100 text-[15px]">{p.titulo}</h3>
               {termoBusca && trechoDaLetra(p.letra || "", busca) && (
                 <p className="text-slate-400 text-xs italic mt-1">“{trechoDaLetra(p.letra || "", busca)}”</p>
@@ -397,7 +399,7 @@ export default function Home() {
           <div className="bg-[#0B1120] border-t sm:border border-white/10 rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
             <div className="p-6 border-b border-white/5 text-center relative">
               <button onClick={() => setPontoAberto(null)} className="absolute right-6 top-6 text-slate-500 text-xl">✕</button>
-              <span className="text-indigo-500 text-[9px] font-black uppercase mb-1 block">{pontoAberto.linha}</span>
+              <span style={{ color: corDaLinha(pontoAberto.linha) }} className="text-[9px] font-black uppercase tracking-widest mb-1 block">{pontoAberto.linha}{pontoAberto.entidade ? ` · ${pontoAberto.entidade}` : ""}</span>
               <h2 translate="no" className="notranslate text-lg font-black italic uppercase text-white">{pontoAberto.titulo}</h2>
             </div>
             <div className="p-8 overflow-y-auto flex-1 text-center bg-slate-950/20">
@@ -445,11 +447,16 @@ export default function Home() {
               <pre translate="no" className="notranslate whitespace-pre-wrap font-serif text-lg italic leading-relaxed text-slate-100 pb-6">
                 {pontoAberto.letra}
               </pre>
-              {pontoAberto.slug && (
-                <a href={`/ponto/${pontoAberto.slug}`} className="inline-block mb-10 bg-white/5 border border-white/10 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-300">
-                  Abrir página do ponto
+              <div className="flex flex-wrap justify-center gap-3 mb-10">
+                <a href={linkWhatsApp(pontoAberto.titulo, pontoAberto.linha, pontoAberto.slug)} target="_blank" rel="noreferrer" className="bg-[#25D366] px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-black">
+                  Enviar no WhatsApp
                 </a>
-              )}
+                {pontoAberto.slug && (
+                  <a href={`/ponto/${pontoAberto.slug}`} className="bg-white/5 border border-white/10 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-300">
+                    Abrir página do ponto
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>
