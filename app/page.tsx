@@ -265,17 +265,15 @@ export default function Home() {
             <div className="flex gap-2 h-11">
                <input placeholder="Procurar ponto ou trecho da letra..." value={busca} onChange={e => setBusca(e.target.value)} className="flex-1 bg-white/[0.04] border border-white/10 px-4 rounded-xl outline-none text-sm focus:border-indigo-500/50" />
             </div>
-            <nav aria-label="Pastas por orixá e entidade" className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-              <button onClick={() => { setFiltroLinha("TODOS"); setVista("todos"); }} className={`shrink-0 flex flex-col items-center gap-1 px-4 py-3 rounded-2xl border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === "TODOS" ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
-                <span className="text-xl leading-none">📚</span>
-                <span className="text-[9px] font-black uppercase tracking-widest">Todos</span>
-                <span className={`text-[9px] font-bold ${filtroLinha === "TODOS" ? "text-indigo-200" : "text-slate-500"}`}>{pontos.length} pontos</span>
+            <nav aria-label="Pastas por orixá e entidade" className="flex flex-wrap gap-1.5">
+              <button onClick={() => { setFiltroLinha("TODOS"); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === "TODOS" ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                <span className="text-[10px] font-black uppercase tracking-widest">Todos</span>
+                <span className={`text-[9px] font-bold ${filtroLinha === "TODOS" ? "text-indigo-200" : "text-slate-500"}`}>({pontos.length})</span>
               </button>
               {pastas.map(l => (
-                <button key={l.id} onClick={() => { setFiltroLinha(l.nome); setVista("todos"); }} className={`shrink-0 flex flex-col items-center gap-1 px-4 py-3 rounded-2xl border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === l.nome ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
-                  <span className="text-xl leading-none">{l.icone || "🕯️"}</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest">{l.nome}</span>
-                  <span className={`text-[9px] font-bold ${filtroLinha === l.nome ? "text-indigo-200" : "text-slate-500"}`}>{contagemPorLinha.get(l.nome)} pontos</span>
+                <button key={l.id} onClick={() => { setFiltroLinha(l.nome); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === l.nome ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                  <span className="text-[10px] font-black uppercase tracking-widest">{l.nome}</span>
+                  <span className={`text-[9px] font-bold ${filtroLinha === l.nome ? "text-indigo-200" : "text-slate-500"}`}>({contagemPorLinha.get(l.nome)})</span>
                 </button>
               ))}
             </nav>
