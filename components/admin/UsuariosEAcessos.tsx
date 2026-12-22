@@ -10,6 +10,13 @@ interface Usuario {
   created_at: string | null;
 }
 
+interface FavoritoContado {
+  slug: string;
+  total: number;
+  titulo: string;
+  linha: string;
+}
+
 interface AcessoDia {
   data: string;
   contador: number;
@@ -30,12 +37,13 @@ function formatarDia(data: string) {
 export default function UsuariosEAcessos() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [acessos, setAcessos] = useState<AcessoDia[]>([]);
+  const [favoritos, setFavoritos] = useState<FavoritoContado[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     async function carregar() {
-      const [perfis, historico] = await Promise.all([
+      const [perfis, historico, favs, pontos] = await Promise.all([
         supabase
           .from("profiles")
           .select("id, email, nome_completo, tipo_acesso, created_at")
@@ -45,12 +53,23 @@ export default function UsuariosEAcessos() {
           .select("data, contador")
           .order("data", { ascending: false })
           .limit(30),
+        supabase.rpc("favoritos_por_ponto"),
+        supabase.from("pontos").select("slug, titulo, linha").eq("aprovado", true),
       ]);
       if (perfis.error || historico.error) {
         setErro("Não consegui carregar usuários e acessos. Tente recarregar a página.");
       } else {
         setUsuarios(perfis.data ?? []);
         setAcessos(historico.data ?? []);
+        const porSlug = new Map((pontos.data ?? []).map((p) => [p.slug, p]));
+        setFavoritos(
+          (favs.data ?? []).slice(0, 15).map((f: { slug: string; total: number }) => ({
+            slug: f.slug,
+            total: Number(f.total),
+            titulo: porSlug.get(f.slug)?.titulo ?? f.slug,
+            linha: porSlug.get(f.slug)?.linha ?? "",
+          }))
+        );
       }
       setLoading(false);
     }
@@ -67,6 +86,7 @@ export default function UsuariosEAcessos() {
   };
   const acessosHoje = acessos.find((a) => a.data === hoje)?.contador ?? 0;
   const maiorDia = Math.max(1, ...acessos.map((a) => a.contador || 0));
+  const maiorFavorito = Math.max(1, ...favoritos.map((f) => f.total));
 
   if (loading) {
     return <div className="text-[10px] font-black uppercase text-slate-500 animate-pulse">Carregando usuários e acessos...</div>;
@@ -114,6 +134,29 @@ export default function UsuariosEAcessos() {
                   {u.tipo_acesso || "terreiro"}
                 </span>
                 <span className="text-xs text-slate-500">desde {formatarData(u.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="bg-white/[0.02] border border-white/5 rounded-[40px] p-6 md:p-10">
+        <h3 className="text-sm font-black uppercase tracking-[0.3em] text-slate-500 mb-2">Pontos mais favoritados</h3>
+        <p className="text-xs text-slate-500 mb-6">Contagem das contas com sincronização. Quem usa sem conta guarda os favoritos só no aparelho e não entra aqui.</p>
+        {favoritos.length === 0 ? (
+          <p className="text-sm text-slate-400">Nenhum favorito sincronizado ainda. Conforme o pessoal criar conta e favoritar, o gráfico aparece aqui.</p>
+        ) : (
+          <ul className="space-y-3">
+            {favoritos.map((f) => (
+              <li key={f.slug} className="flex items-center gap-4">
+                <div className="w-48 shrink-0 min-w-0">
+                  <p className="text-sm font-bold text-white truncate">{f.titulo}</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">{f.linha}</p>
+                </div>
+                <div className="flex-1 bg-white/5 rounded-full h-4 overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full" style={{ width: `${Math.max(3, (f.total / maiorFavorito) * 100)}%` }} />
+                </div>
+                <span className="text-sm font-black text-white w-10 text-right">★ {f.total}</span>
               </li>
             ))}
           </ul>
