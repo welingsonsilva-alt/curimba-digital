@@ -23,6 +23,7 @@ export default function Home() {
   const [linhas, setLinhas] = useState<LinhaTrabalho[]>([]);
   const [busca, setBusca] = useState("");
   const [filtroLinha, setFiltroLinha] = useState("TODOS");
+  const [filtroEntidade, setFiltroEntidade] = useState("TODAS");
   const [pontoAberto, setPontoAberto] = useState<Ponto | null>(null);
   
   const [carregando, setCarregando] = useState(true);
@@ -172,9 +173,11 @@ export default function Home() {
         (vista === "favoritos" && p.slug !== undefined && favoritos.includes(p.slug)) ||
         (vista === "lista" && p.slug !== undefined && listaGira.includes(p.slug))) &&
       (filtroLinha === "TODOS" || p.linha === filtroLinha) &&
+      (filtroEntidade === "TODAS" || (p.entidade || "") === filtroEntidade) &&
       (!termoBusca ||
         normalizarTexto(p.titulo || "").includes(termoBusca) ||
         normalizarTexto(p.linha || "").includes(termoBusca) ||
+        normalizarTexto(p.entidade || "").includes(termoBusca) ||
         normalizarTexto(p.letra || "").includes(termoBusca))
     ))
     .sort((a, b) => {
@@ -190,6 +193,9 @@ export default function Home() {
 
   const contagemPorLinha = new Map<string, number>();
   pontos.forEach(p => contagemPorLinha.set(p.linha, (contagemPorLinha.get(p.linha) || 0) + 1));
+  const contagemPorEntidade = new Map<string, number>();
+  pontos.filter(p => p.linha === filtroLinha && p.entidade).forEach(p => contagemPorEntidade.set(p.entidade as string, (contagemPorEntidade.get(p.entidade as string) || 0) + 1));
+  const subpastas = [...contagemPorEntidade.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   const pastas = linhas
     .filter(l => (contagemPorLinha.get(l.nome) || 0) > 0)
     .sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999) || a.nome.localeCompare(b.nome));
@@ -266,17 +272,30 @@ export default function Home() {
                <input placeholder="Procurar ponto ou trecho da letra..." value={busca} onChange={e => setBusca(e.target.value)} className="flex-1 bg-white/[0.04] border border-white/10 px-4 rounded-xl outline-none text-sm focus:border-indigo-500/50" />
             </div>
             <nav aria-label="Pastas por orixá e entidade" className="flex flex-wrap gap-1.5">
-              <button onClick={() => { setFiltroLinha("TODOS"); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === "TODOS" ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+              <button onClick={() => { setFiltroLinha("TODOS"); setFiltroEntidade("TODAS"); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === "TODOS" ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
                 <span className="text-[10px] font-black uppercase tracking-widest">Todos</span>
                 <span className={`text-[9px] font-bold ${filtroLinha === "TODOS" ? "text-indigo-200" : "text-slate-500"}`}>({pontos.length})</span>
               </button>
               {pastas.map(l => (
-                <button key={l.id} onClick={() => { setFiltroLinha(l.nome); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === l.nome ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                <button key={l.id} onClick={() => { setFiltroLinha(l.nome); setFiltroEntidade("TODAS"); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === l.nome ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
                   <span className="text-[10px] font-black uppercase tracking-widest">{l.nome}</span>
                   <span className={`text-[9px] font-bold ${filtroLinha === l.nome ? "text-indigo-200" : "text-slate-500"}`}>({contagemPorLinha.get(l.nome)})</span>
                 </button>
               ))}
             </nav>
+            {filtroLinha !== "TODOS" && subpastas.length > 0 && (
+              <nav aria-label="Subpastas por entidade" className="flex flex-wrap gap-1.5 pl-3 border-l-2 border-indigo-500/40">
+                <button onClick={() => setFiltroEntidade("TODAS")} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === "TODAS" ? "bg-amber-500 border-amber-400 text-black shadow-lg shadow-amber-500/30" : "bg-white/[0.04] border-amber-500/30 text-amber-200 hover:bg-white/10"}`}>
+                  <span className="text-[10px] font-black uppercase tracking-widest">Todas</span>
+                </button>
+                {subpastas.map(([nome, qtd]) => (
+                  <button key={nome} onClick={() => setFiltroEntidade(nome)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === nome ? "bg-amber-500 border-amber-400 text-black shadow-lg shadow-amber-500/30" : "bg-white/[0.04] border-amber-500/30 text-amber-200 hover:bg-white/10"}`}>
+                    <span className="text-[10px] font-black uppercase tracking-widest">{nome}</span>
+                    <span className={`text-[9px] font-bold ${filtroEntidade === nome ? "text-black/70" : "text-slate-500"}`}>({qtd})</span>
+                  </button>
+                ))}
+              </nav>
+            )}
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
               <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>

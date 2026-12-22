@@ -3,6 +3,7 @@ export interface Ponto {
   titulo: string;
   letra: string;
   linha: string;
+  entidade?: string | null;
   linha_id?: string | null;
   slug?: string;
   created_at?: string;
@@ -32,6 +33,7 @@ export interface SugestaoPonto {
   id: string;
   titulo: string;
   linha: string;
+  entidade?: string | null;
   letra: string;
   sugerido_por?: string | null;
   criado_em?: string;

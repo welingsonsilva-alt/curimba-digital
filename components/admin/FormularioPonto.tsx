@@ -23,6 +23,7 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
     id: pontoInicial?.id || null, 
     titulo: pontoInicial?.titulo || "",
     linha: pontoInicial?.linha || "",
+    entidade: pontoInicial?.entidade || "",
     letra: pontoInicial?.letra || "",
     link_youtube: pontoInicial?.link_youtube || "",
     link_spotify: pontoInicial?.link_spotify || "",
@@ -109,6 +110,7 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
         slug,
         titulo: tituloTrim,
         linha: dados.linha,
+        entidade: dados.entidade?.trim() || null,
         letra: letraTrim,
         link_youtube: dados.link_youtube?.trim() || null,
         link_spotify: dados.link_spotify?.trim() || null,
@@ -181,6 +183,11 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
                 <option value="">Selecione a linha...</option>
                 {linhas.map(l => <option key={l.id} value={l.nome}>{l.nome}</option>)}
               </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2">Entidade (subpasta, opcional)</label>
+              <input placeholder="Ex.: Tranca Ruas, João Caveira, Maria Padilha" value={dados.entidade} onChange={e => setDados({...dados, entidade: e.target.value})} className="w-full bg-[#080E1E] border border-white/5 p-4 rounded-2xl text-white outline-none focus:border-amber-500 transition-all font-bold" />
             </div>
 
             <div className="grid grid-cols-1 gap-4">
