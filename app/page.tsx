@@ -41,7 +41,7 @@ export default function Home() {
   const [vista, setVista] = useState<"todos" | "favoritos" | "lista">("todos");
   const [avisoOffline, setAvisoOffline] = useState("");
   const [audioSugerido, setAudioSugerido] = useState<Blob | null>(null);
-  const [usuario, setUsuario] = useState<{ nome: string; email: string } | null>(null);
+  const [usuario, setUsuario] = useState<{ nome: string; email: string; admin: boolean } | null>(null);
   const [menuAberto, setMenuAberto] = useState(false);
 
   async function inicializar() {
@@ -78,7 +78,7 @@ export default function Home() {
       if (!session) return;
       const { data: perfil } = await supabase
         .from("profiles")
-        .select("nome_completo")
+        .select("nome_completo, tipo_acesso")
         .eq("id", session.user.id)
         .maybeSingle();
       const nome =
@@ -86,7 +86,7 @@ export default function Home() {
         session.user.user_metadata?.nome ||
         session.user.email?.split("@")[0] ||
         "Curimbeiro";
-      setUsuario({ nome, email: session.user.email || "" });
+      setUsuario({ nome, email: session.user.email || "", admin: !!perfil && ["master", "admin"].includes(perfil.tipo_acesso) });
     });
     sincronizarBiblioteca().then((resultado) => {
       if (resultado) {
@@ -240,6 +240,9 @@ export default function Home() {
                             ★ {favoritos.length} favorito(s) · ♫ {listaGira.length} na lista da gira
                           </p>
                         </div>
+                        {usuario.admin && (
+                          <a href="/admin" className="block px-4 py-3 rounded-xl text-sm font-bold text-amber-300 transition-all hover:bg-amber-500/10 hover:translate-x-1">🛡️ Painel do administrador</a>
+                        )}
                         <a href="/meus-pontos" className="block px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">📚 Meus pontos</a>
                         <button onClick={() => { setVista("favoritos"); setMenuAberto(false); }} className="w-full text-left px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">★ Pontos favoritos</button>
                         <a href="/playlist?fonte=favoritos" className="block px-4 py-3 rounded-xl text-sm text-slate-200 transition-all hover:bg-white/5 hover:translate-x-1">♫ Playlist dos favoritos</a>
