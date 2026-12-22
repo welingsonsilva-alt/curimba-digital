@@ -36,6 +36,5 @@ export const PLAYLIST_SPOTIFY_CURIMBA = "49xdmNGfBV7TtYtjHYiZaJ";
 export function urlSpotifyNaPlaylist(url?: string | null): string | null {
   const id = idSpotify(url);
   if (!id) return url?.trim() ? url.trim() : null;
-  const contexto = encodeURIComponent(`spotify:playlist:${PLAYLIST_SPOTIFY_CURIMBA}`);
-  return `https://open.spotify.com/track/${id}?context=${contexto}`;
+  return `https://open.spotify.com/track/${id}?context=spotify:playlist:${PLAYLIST_SPOTIFY_CURIMBA}`;
 }

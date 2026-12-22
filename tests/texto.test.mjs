@@ -33,7 +33,7 @@ test("embeds reconhecem links de YouTube e Spotify", () => {
 test("urlSpotifyNaPlaylist abre a faixa dentro da playlist do Curimba", () => {
   assert.equal(
     urlSpotifyNaPlaylist("https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC?si=x"),
-    "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?context=spotify%3Aplaylist%3A49xdmNGfBV7TtYtjHYiZaJ"
+    "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?context=spotify:playlist:49xdmNGfBV7TtYtjHYiZaJ"
   );
   assert.equal(urlSpotifyNaPlaylist(""), null);
   assert.equal(urlSpotifyNaPlaylist(null), null);
