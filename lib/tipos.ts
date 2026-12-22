@@ -51,6 +51,7 @@ export interface SugestaoExtra {
   created_at?: string;
   usuario?: string | null;
   mensagem: string;
+  lida?: boolean;
 }
 
 export type PontoEditavel = Ponto | SugestaoPonto;
