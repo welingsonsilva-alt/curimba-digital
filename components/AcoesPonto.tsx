@@ -7,14 +7,16 @@ import {
   lerFavoritos,
   lerListaGira,
 } from "@/lib/biblioteca-local";
+import { linkWhatsApp } from "@/lib/cores";
 
 interface AcoesPontoProps {
   titulo: string;
   letra: string;
   slug?: string;
+  linha?: string | null;
 }
 
-export default function AcoesPonto({ titulo, letra, slug }: AcoesPontoProps) {
+export default function AcoesPonto({ titulo, letra, slug, linha }: AcoesPontoProps) {
   const [copiado, setCopiado] = useState(false);
   const [linkCopiado, setLinkCopiado] = useState(false);
   const [favorito, setFavorito] = useState(false);
@@ -75,6 +77,14 @@ export default function AcoesPonto({ titulo, letra, slug }: AcoesPontoProps) {
           </button>
         </>
       )}
+      <a
+        href={linkWhatsApp(titulo, linha, slug)}
+        target="_blank"
+        rel="noreferrer"
+        className="bg-[#25D366] px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-black"
+      >
+        WhatsApp
+      </a>
       <button
         onClick={compartilhar}
         className="bg-indigo-600 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-white"

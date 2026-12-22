@@ -125,7 +125,7 @@ export default async function PontoPage({
         </pre>
 
         <div className="mt-8">
-          <AcoesPonto titulo={ponto.titulo} letra={ponto.letra} slug={ponto.slug} />
+          <AcoesPonto titulo={ponto.titulo} letra={ponto.letra} slug={ponto.slug} linha={ponto.linha} />
         </div>
 
         <footer className="text-center mt-14 opacity-60">
