@@ -20,7 +20,7 @@ test("trechoDaLetra acha a linha pelo trecho sem acento", () => {
   assert.equal(trechoDaLetra(letra, ""), null);
 });
 
-import { idSpotify, idYoutube } from "../lib/embeds.ts";
+import { idSpotify, idYoutube, urlSpotifyNaPlaylist } from "../lib/embeds.ts";
 
 test("embeds reconhecem links de YouTube e Spotify", () => {
   assert.equal(idYoutube("https://youtu.be/abc123XYZ_-"), "abc123XYZ_-");
@@ -28,4 +28,13 @@ test("embeds reconhecem links de YouTube e Spotify", () => {
   assert.equal(idYoutube("https://exemplo.com/video"), null);
   assert.equal(idSpotify("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?si=x"), "4uLU6hMCjMI75M1A2tKUQC");
   assert.equal(idSpotify(""), null);
+});
+
+test("urlSpotifyNaPlaylist abre a faixa dentro da playlist do Curimba", () => {
+  assert.equal(
+    urlSpotifyNaPlaylist("https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC?si=x"),
+    "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?context=spotify:playlist:49xdmNGfBV7TtYtjHYiZaJ"
+  );
+  assert.equal(urlSpotifyNaPlaylist(""), null);
+  assert.equal(urlSpotifyNaPlaylist(null), null);
 });

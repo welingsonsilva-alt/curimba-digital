@@ -5,6 +5,7 @@ import { cache } from "react";
 import AcoesPonto from "@/components/AcoesPonto";
 import { supabase } from "@/lib/supabase";
 import { urlPublicaAudio } from "@/lib/audio";
+import { urlSpotifyNaPlaylist } from "@/lib/embeds";
 
 export const revalidate = 3600;
 
@@ -97,7 +98,7 @@ export default async function PontoPage({
           )}
           {ponto.link_spotify && (
             <a
-              href={ponto.link_spotify}
+              href={urlSpotifyNaPlaylist(ponto.link_spotify) || ponto.link_spotify}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-[#1DB954] px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-white"
