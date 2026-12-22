@@ -28,3 +28,14 @@ export function urlEmbedSpotify(url?: string | null): string | null {
   const id = idSpotify(url);
   return id ? `https://open.spotify.com/embed/track/${id}?utm_source=generator` : null;
 }
+
+// Playlist oficial do Curimba Digital no Spotify. O botao do site abre a
+// faixa ja dentro dela, para a pessoa continuar ouvindo os outros pontos.
+export const PLAYLIST_SPOTIFY_CURIMBA = "49xdmNGfBV7TtYtjHYiZaJ";
+
+export function urlSpotifyNaPlaylist(url?: string | null): string | null {
+  const id = idSpotify(url);
+  if (!id) return url?.trim() ? url.trim() : null;
+  const contexto = encodeURIComponent(`spotify:playlist:${PLAYLIST_SPOTIFY_CURIMBA}`);
+  return `https://open.spotify.com/track/${id}?context=${contexto}`;
+}

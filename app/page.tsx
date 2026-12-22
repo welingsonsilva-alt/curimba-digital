@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { normalizarTexto, trechoDaLetra } from "@/lib/texto";
 import GravadorAudio from "@/components/GravadorAudio";
 import { enviarAudioSugerido, urlPublicaAudio } from "@/lib/audio";
-import { urlEmbedSpotify, urlEmbedYoutube } from "@/lib/embeds";
+import { urlEmbedSpotify, urlEmbedYoutube, urlSpotifyNaPlaylist } from "@/lib/embeds";
 import { enviarBiblioteca, sincronizarBiblioteca } from "@/lib/sincronizacao";
 import {
   alternarFavorito,
@@ -354,7 +354,7 @@ export default function Home() {
             <div className="flex gap-2.5 items-center">
               {p.audio_path && <span title="Tem áudio gravado" className="text-base">🎙️</span>}
               {p.link_youtube && <button aria-label="Ouvir no YouTube" title="Ouvir no YouTube" onClick={() => abrirLink(p.link_youtube)} className="p-1.5 rounded-full transition-all duration-200 hover:bg-red-600/20 hover:scale-125 hover:shadow-lg hover:shadow-red-600/30 cursor-pointer"><svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg></button>}
-              {p.link_spotify && <button aria-label="Ouvir no Spotify" title="Ouvir no Spotify" onClick={() => abrirLink(p.link_spotify)} className="p-1.5 rounded-full transition-all duration-200 hover:bg-green-500/20 hover:scale-125 hover:shadow-lg hover:shadow-green-500/30 cursor-pointer"><svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg></button>}
+              {p.link_spotify && <button aria-label="Ouvir no Spotify" title="Ouvir no Spotify" onClick={() => abrirLink(urlSpotifyNaPlaylist(p.link_spotify))} className="p-1.5 rounded-full transition-all duration-200 hover:bg-green-500/20 hover:scale-125 hover:shadow-lg hover:shadow-green-500/30 cursor-pointer"><svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg></button>}
             </div>
             </div>
           </div>
@@ -381,7 +381,7 @@ export default function Home() {
                   </button>
                 )}
                 {pontoAberto.link_spotify && (
-                  <button onClick={() => abrirLink(pontoAberto.link_spotify)} className="flex flex-col items-center gap-2 group bg-transparent border-none cursor-pointer">
+                  <button onClick={() => abrirLink(urlSpotifyNaPlaylist(pontoAberto.link_spotify))} className="flex flex-col items-center gap-2 group bg-transparent border-none cursor-pointer">
                     <div className="w-14 h-14 bg-[#1DB954] rounded-full flex items-center justify-center shadow-lg shadow-green-500/20 group-hover:scale-110 transition-transform">
                       <svg className="w-8 h-8 text-white fill-current" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg>
                     </div>
