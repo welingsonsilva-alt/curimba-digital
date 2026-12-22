@@ -31,7 +31,8 @@ export default function Dashboard({ acessos }: DashboardProps) {
     // 2. Total de Sugestões Pendentes
     const { count: sugCount } = await supabase
       .from("sugestoes_pontos")
-      .select("*", { count: 'exact', head: true });
+      .select("*", { count: 'exact', head: true })
+      .eq("status", "pendente");
     
     setTotalSugestoes(sugCount || 0);
 

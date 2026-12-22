@@ -31,7 +31,8 @@ export default function AdminPage() {
       // Busca contagem de sugestões de PONTOS (Letras)
       const { count } = await supabase
         .from("sugestoes_pontos")
-        .select("*", { count: 'exact', head: true });
+        .select("*", { count: 'exact', head: true })
+        .eq("status", "pendente");
       
       setTotalSugestoes(count || 0);
 
