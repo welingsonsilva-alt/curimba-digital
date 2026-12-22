@@ -188,6 +188,12 @@ export default function Home() {
       return peso(a) - peso(b);
     });
 
+  const contagemPorLinha = new Map<string, number>();
+  pontos.forEach(p => contagemPorLinha.set(p.linha, (contagemPorLinha.get(p.linha) || 0) + 1));
+  const pastas = linhas
+    .filter(l => (contagemPorLinha.get(l.nome) || 0) > 0)
+    .sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999) || a.nome.localeCompare(b.nome));
+
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans pb-10">
       
@@ -258,11 +264,19 @@ export default function Home() {
             </div>
             <div className="flex gap-2 h-11">
                <input placeholder="Procurar ponto ou trecho da letra..." value={busca} onChange={e => setBusca(e.target.value)} className="flex-1 bg-white/[0.04] border border-white/10 px-4 rounded-xl outline-none text-sm focus:border-indigo-500/50" />
-               <select value={filtroLinha} onChange={e => setFiltroLinha(e.target.value)} className="bg-indigo-600/10 border border-indigo-500/30 text-indigo-400 px-2 rounded-xl text-[9px] font-black uppercase outline-none">
-                 <option value="TODOS">Todas</option>
-                 {linhas.map(l => <option key={l.id} value={l.nome}>{l.nome}</option>)}
-               </select>
             </div>
+            <nav aria-label="Pastas por orixá e entidade" className="flex flex-wrap gap-1.5">
+              <button onClick={() => { setFiltroLinha("TODOS"); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === "TODOS" ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                <span className="text-[10px] font-black uppercase tracking-widest">Todos</span>
+                <span className={`text-[9px] font-bold ${filtroLinha === "TODOS" ? "text-indigo-200" : "text-slate-500"}`}>({pontos.length})</span>
+              </button>
+              {pastas.map(l => (
+                <button key={l.id} onClick={() => { setFiltroLinha(l.nome); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === l.nome ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                  <span className="text-[10px] font-black uppercase tracking-widest">{l.nome}</span>
+                  <span className={`text-[9px] font-bold ${filtroLinha === l.nome ? "text-indigo-200" : "text-slate-500"}`}>({contagemPorLinha.get(l.nome)})</span>
+                </button>
+              ))}
+            </nav>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
               <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
