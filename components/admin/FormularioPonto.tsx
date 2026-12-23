@@ -61,6 +61,23 @@ export default function FormularioPonto({ pontoInicial, onClose }: FormProps) {
     setLoading(true);
 
     try {
+      // Gravacao enviada para ponto que ja existe: aprovar so liga o
+      // audio ao ponto oficial, sem criar ponto duplicado.
+      const slugExistente = isSugestao && pontoInicial && "ponto_slug" in pontoInicial ? pontoInicial.ponto_slug : null;
+      if (slugExistente && pontoInicial?.audio_path) {
+        const { error: erroAudio } = await supabase
+          .from("pontos")
+          .update({ audio_path: pontoInicial.audio_path })
+          .eq("slug", slugExistente);
+        if (erroAudio) throw erroAudio;
+        await supabase
+          .from("sugestoes_pontos")
+          .update({ status: "aprovada", ponto_slug: slugExistente })
+          .eq("id", pontoInicial.id);
+        onClose();
+        return;
+      }
+
       const letraTrim = dados.letra.trim();
       const tituloTrim = dados.titulo.trim();
 
