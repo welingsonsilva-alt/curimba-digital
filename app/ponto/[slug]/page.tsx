@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import AcoesPonto from "@/components/AcoesPonto";
+import ContribuirPonto from "@/components/ContribuirPonto";
 import { supabase } from "@/lib/supabase";
 import { urlPublicaAudio } from "@/lib/audio";
 import { urlSpotifyNaPlaylist } from "@/lib/embeds";
@@ -123,6 +124,16 @@ export default async function PontoPage({
         >
           {ponto.letra}
         </pre>
+
+        <ContribuirPonto
+          slug={ponto.slug}
+          titulo={ponto.titulo}
+          linha={ponto.linha}
+          letra={ponto.letra}
+          temYoutube={Boolean(ponto.link_youtube)}
+          temSpotify={Boolean(ponto.link_spotify)}
+          temAudio={Boolean(ponto.audio_path)}
+        />
 
         <div className="mt-8">
           <AcoesPonto titulo={ponto.titulo} letra={ponto.letra} slug={ponto.slug} linha={ponto.linha} />
