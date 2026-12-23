@@ -58,14 +58,10 @@ export default function ContaPage() {
         },
       });
       if (error) {
-        setErro(
-          error.message.toLowerCase().includes("already")
-            ? "Esse e-mail já tem conta. Toque em Entrar."
-            : "Não consegui criar a conta agora. Confira os dados e tente de novo."
-        );
+        setErro(traduzirErro(error.message));
       } else if (!data.session) {
         setAviso(
-          "Conta criada. Enviamos um e-mail de confirmação para você ativar e entrar. Confira também o spam."
+          "Conta criada! Falta um passo: enviamos um e-mail de confirmação para " + email.trim() + ". Abra esse e-mail, confira também o spam, toque no link de confirmação e depois entre aqui com o mesmo e-mail e senha. Não chegou? Toque em Reenviar confirmação."
         );
         setModo("entrar");
       } else {
@@ -83,7 +79,7 @@ export default function ContaPage() {
         password: senha,
       });
       if (error) {
-        setErro("E-mail ou senha não conferem. Se acabou de criar a conta, confirme pelo e-mail primeiro.");
+        setErro(traduzirErro(error.message));
       } else {
         const resultado = await sincronizarBiblioteca();
         setUsuarioEmail(email.trim());
@@ -99,6 +95,35 @@ export default function ContaPage() {
       }
     }
     setEnviando(false);
+  }
+
+  function traduzirErro(mensagem: string): string {
+    const m = mensagem.toLowerCase();
+    if (m.includes("already") || m.includes("registered")) return "Esse e-mail já tem conta. Toque em Entrar, ou em Esqueci minha senha.";
+    if (m.includes("password") && (m.includes("least") || m.includes("short") || m.includes("weak"))) return "A senha precisa ter pelo menos 8 caracteres.";
+    if (m.includes("invalid") && m.includes("email")) return "Esse e-mail não parece válido. Confira se digitou certinho.";
+    if (m.includes("rate") || m.includes("too many") || m.includes("limit")) return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+    if (m.includes("not confirmed") || m.includes("confirm")) return "Sua conta ainda não foi confirmada. Abra o e-mail de confirmação que enviamos, confira o spam, ou toque em Reenviar confirmação abaixo.";
+    if (m.includes("invalid login") || m.includes("credentials")) return "E-mail ou senha não conferem. Confira os dois, ou toque em Esqueci minha senha.";
+    return "Não consegui agora. Confira os dados e tente de novo em instantes.";
+  }
+
+  async function reenviarConfirmacao() {
+    if (!email.trim()) {
+      setErro("Digite seu e-mail primeiro, para eu reenviar a confirmação.");
+      return;
+    }
+    setErro("");
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/conta` },
+    });
+    if (error) {
+      setErro(traduzirErro(error.message));
+    } else {
+      setAviso("E-mail de confirmação reenviado. Confira a caixa de entrada e o spam, toque no link e depois entre aqui.");
+    }
   }
 
   async function sair() {
@@ -220,13 +245,20 @@ export default function ContaPage() {
                 onChange={(e) => setSenha(e.target.value)}
                 className="w-full bg-white/[0.04] border border-white/10 p-4 rounded-xl text-white placeholder:text-slate-500 outline-none focus:border-indigo-500/60"
               />
-              {erro && <p className="text-red-400 text-sm">{erro}</p>}
-              {aviso && <p className="text-emerald-300 text-sm">{aviso}</p>}
+              {erro && <p className="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl px-4 py-3 text-sm font-bold">{erro}</p>}
+              {aviso && <p className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-xl px-4 py-3 text-sm font-bold">{aviso}</p>}
               <button
                 disabled={enviando}
                 className="w-full bg-indigo-600 py-4 rounded-xl text-white font-black uppercase text-[10px] tracking-widest transition-all hover:scale-[1.02] hover:bg-indigo-500 disabled:opacity-50"
               >
                 {enviando ? "Aguarde..." : modo === "criar" ? "Criar minha conta" : "Entrar"}
+              </button>
+              <button
+                type="button"
+                onClick={reenviarConfirmacao}
+                className="w-full text-amber-400 text-sm font-bold hover:underline"
+              >
+                Não recebi o e-mail de confirmação, reenviar
               </button>
               {modo === "entrar" && (
                 <button
@@ -240,7 +272,7 @@ export default function ContaPage() {
             </form>
 
             <p className="text-slate-500 text-xs text-center mt-6">
-              Sem conta, tudo continua funcionando neste aparelho.
+              Não precisa de conta para olhar os pontos e ouvir. A conta só serve para indicar ponto, salvar favoritos e sincronizar entre aparelhos. Sem conta, tudo continua funcionando neste aparelho.
             </p>
           </section>
         )}
