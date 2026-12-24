@@ -1,5 +1,7 @@
-// Conteúdo inicial da Área de Conhecimento (/conhecimento).
-// Fica em código nesta primeira fase, sem tabela no banco.
+// Conteúdo base da Área de Conhecimento (/conhecimento).
+// Fundamentos, linhas, toques e glossário ficam em código por enquanto.
+// Apostilas, livros e informações novas vêm da tabela
+// public.conhecimento_itens, cadastrados pelo painel admin.
 // RASCUNHO: os textos abaixo são genéricos e respeitosos, sem fundamento
 // fechado de nenhuma casa. O Welingson revisa e ajusta o fundamento
 // antes de publicar para valer. Editar aqui muda a página.
@@ -108,34 +110,6 @@ export const TOQUES: Toque[] = [
   },
 ];
 
-export interface Apostila {
-  titulo: string;
-  detalhe: string;
-  arquivo: string;
-}
-
-// Apostilas hospedadas no Supabase Storage (bucket público "apostilas").
-// São as apostilas de pontos que já alimentaram a biblioteca, para estudo.
-export const APOSTILAS: Apostila[] = [
-  {
-    titulo: "Apostila de pontos 1",
-    detalhe: "186 páginas · 1,3 MB",
-    arquivo:
-      "https://qsgpkqmlgpnawkceciki.supabase.co/storage/v1/object/public/apostilas/apostila-pontos-1.pdf",
-  },
-  {
-    titulo: "Apostila de pontos 2",
-    detalhe: "72 páginas · 2,4 MB",
-    arquivo:
-      "https://qsgpkqmlgpnawkceciki.supabase.co/storage/v1/object/public/apostilas/apostila-pontos-2.pdf",
-  },
-  {
-    titulo: "Apostila de pontos 3",
-    detalhe: "50 páginas · 4,1 MB",
-    arquivo:
-      "https://qsgpkqmlgpnawkceciki.supabase.co/storage/v1/object/public/apostilas/apostila-pontos-3.pdf",
-  },
-];
 
 export interface TermoGlossario {
   termo: string;
@@ -157,3 +131,29 @@ export const GLOSSARIO: TermoGlossario[] = [
   { termo: "Alabê", explicacao: "Ogã mais experiente, que comanda os toques e a curimba da casa." },
   { termo: "Ponto riscado", explicacao: "Desenho feito com pemba que representa a força ou entidade." },
 ];
+
+export type TipoConhecimento = "apostila" | "livro" | "informacao";
+
+export interface ConhecimentoItem {
+  id: string;
+  tipo: TipoConhecimento;
+  titulo: string;
+  autor: string | null;
+  descricao: string | null;
+  link_url: string | null;
+  arquivo_path: string | null;
+  secao: string | null;
+  ordem: number;
+  publicado: boolean;
+  criado_em: string;
+}
+
+const URL_PUBLICA_APOSTILAS =
+  "https://qsgpkqmlgpnawkceciki.supabase.co/storage/v1/object/public/apostilas/";
+
+/** Endereço para ler/baixar uma apostila: link externo ou arquivo do bucket. */
+export function urlDaApostila(item: ConhecimentoItem): string | null {
+  if (item.link_url) return item.link_url;
+  if (item.arquivo_path) return URL_PUBLICA_APOSTILAS + item.arquivo_path;
+  return null;
+}

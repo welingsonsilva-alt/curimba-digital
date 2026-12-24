@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { corDaLinha } from "@/lib/cores";
 import {
-  APOSTILAS,
   FUNDAMENTOS,
   GLOSSARIO,
   LINHAS_CONHECIMENTO,
   TOQUES,
+  urlDaApostila,
+  type ConhecimentoItem,
 } from "@/lib/conhecimento";
-import { LIVROS_INDICADOS } from "@/lib/livros";
+import { supabase } from "@/lib/supabase";
+
+// Apostilas, livros e informações vêm do banco e mudam pelo painel,
+// então a página é montada a cada visita.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Área de Conhecimento | Curimba Digital",
@@ -16,14 +21,16 @@ export const metadata: Metadata = {
     "Fundamentos da curimba, orixás e entidades, toques e ritmos, livros indicados, apostilas de estudo e glossário.",
 };
 
-const SECOES = [
-  { href: "#fundamentos", rotulo: "Fundamentos" },
-  { href: "#linhas", rotulo: "Orixás e entidades" },
-  { href: "#toques", rotulo: "Toques e ritmos" },
-  { href: "#livros", rotulo: "Livros indicados" },
-  { href: "#apostilas", rotulo: "Apostilas" },
-  { href: "#glossario", rotulo: "Glossário" },
-];
+async function carregarItens(): Promise<ConhecimentoItem[]> {
+  const { data, error } = await supabase
+    .from("conhecimento_itens")
+    .select("*")
+    .eq("publicado", true)
+    .order("ordem", { ascending: true })
+    .order("criado_em", { ascending: true });
+  if (error || !data) return [];
+  return data as ConhecimentoItem[];
+}
 
 function TituloSecao({ children }: { children: React.ReactNode }) {
   return (
@@ -33,7 +40,20 @@ function TituloSecao({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function Conhecimento() {
+export default async function Conhecimento() {
+  const itens = await carregarItens();
+  const livros = itens.filter((i) => i.tipo === "livro");
+  const apostilas = itens.filter((i) => i.tipo === "apostila");
+  const informacoes = itens.filter((i) => i.tipo === "informacao");
+
+  const secoes = [
+    { href: "#fundamentos", rotulo: "Fundamentos" },
+    { href: "#linhas", rotulo: "Orixás e entidades" },
+    { href: "#toques", rotulo: "Toques e ritmos" },
+    ...(livros.length > 0 ? [{ href: "#livros", rotulo: "Livros indicados" }] : []),
+    ...(apostilas.length > 0 ? [{ href: "#apostilas", rotulo: "Apostilas" }] : []),
+    { href: "#glossario", rotulo: "Glossário" },
+  ];
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans pb-28 md:pb-12">
       <header className="sticky top-0 z-[80] bg-[#020617]/95 backdrop-blur-xl border-b border-white/5 px-3 py-3 md:px-6 md:py-6">
@@ -63,7 +83,7 @@ export default function Conhecimento() {
         <div className="space-y-4">
           <p className="text-sm md:text-base leading-relaxed text-slate-300">
             Um espaço para estudar a curimba com calma: fundamentos, linhas de
-            trabalho, toques, livros e apostilas. Tudo simples, para quem está
+            trabalho, toques e livros indicados. Tudo simples, para quem está
             começando e para quem já toca e quer revisar.
           </p>
           <p className="text-xs leading-relaxed text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-4 py-3">
@@ -76,7 +96,7 @@ export default function Conhecimento() {
             aria-label="Seções do conhecimento"
             className="sem-scrollbar flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible -mx-3 px-3 md:mx-0 md:px-0 pb-1 md:pb-0"
           >
-            {SECOES.map((secao) => (
+            {secoes.map((secao) => (
               <a
                 key={secao.href}
                 href={secao.href}
@@ -102,6 +122,33 @@ export default function Conhecimento() {
                     {paragrafo}
                   </p>
                 ))}
+              </article>
+            ))}
+            {informacoes.map((info) => (
+              <article
+                key={info.id}
+                className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-indigo-500/70 rounded-2xl p-4 md:p-5"
+              >
+                <h3 className="font-black text-white text-base mb-2">{info.titulo}</h3>
+                {info.secao && (
+                  <p className="text-[10px] font-black uppercase tracking-widest text-indigo-300 mb-2">{info.secao}</p>
+                )}
+                {info.descricao &&
+                  info.descricao.split(/\n\s*\n/).map((paragrafo) => (
+                    <p key={paragrafo.slice(0, 32)} className="text-sm leading-relaxed text-slate-300 mb-2 last:mb-0 whitespace-pre-line">
+                      {paragrafo}
+                    </p>
+                  ))}
+                {info.link_url && (
+                  <a
+                    href={info.link_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block mt-3 text-[11px] font-black uppercase tracking-widest text-amber-400"
+                  >
+                    Saiba mais ›
+                  </a>
+                )}
               </article>
             ))}
           </div>
@@ -156,23 +203,24 @@ export default function Conhecimento() {
           </div>
         </section>
 
+        {livros.length > 0 && (
         <section id="livros" className="space-y-3 scroll-mt-28">
           <TituloSecao>Livros indicados</TituloSecao>
           <div className="grid gap-3">
-            {LIVROS_INDICADOS.map((livro) => (
+            {livros.map((livro) => (
               <article
-                key={livro.titulo}
+                key={livro.id}
                 className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-amber-500/70 rounded-2xl p-4 md:p-5"
               >
                 <p aria-hidden="true" className="text-2xl mb-2">📖</p>
                 <h3 className="font-black text-white text-base leading-snug">{livro.titulo}</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  {livro.autor} · Editora {livro.editora} · {livro.detalhe}
-                </p>
-                <p className="text-sm leading-relaxed text-slate-300 mt-3">{livro.resumo}</p>
-                {livro.linkAfiliado ? (
+                {livro.autor && <p className="text-xs text-slate-400 mt-1">{livro.autor}</p>}
+                {livro.descricao && (
+                  <p className="text-sm leading-relaxed text-slate-300 mt-3 whitespace-pre-line">{livro.descricao}</p>
+                )}
+                {livro.link_url ? (
                   <a
-                    href={livro.linkAfiliado}
+                    href={livro.link_url}
                     target="_blank"
                     rel="sponsored noopener noreferrer"
                     className="mt-4 inline-flex items-center justify-center min-h-12 w-full sm:w-auto bg-amber-500 px-5 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-black transition-all duration-200 hover:bg-amber-400"
@@ -202,29 +250,33 @@ export default function Conhecimento() {
             PDF deles aqui.
           </p>
         </section>
+        )}
 
+        {apostilas.length > 0 && (
         <section id="apostilas" className="space-y-3 scroll-mt-28">
           <TituloSecao>Apostilas e materiais de estudo</TituloSecao>
-          <p className="text-sm leading-relaxed text-slate-400">
-            As apostilas de pontos que ajudaram a montar a biblioteca, para
-            ler e estudar no celular ou no computador.
-          </p>
           <div className="grid gap-2">
-            {APOSTILAS.map((apostila) => (
+            {apostilas.map((apostila) => {
+              const url = urlDaApostila(apostila);
+              return (
               <article
-                key={apostila.arquivo}
+                key={apostila.id}
                 className="bg-white/[0.02] border border-white/5 rounded-2xl p-4"
               >
                 <div className="flex items-start gap-3">
                   <span aria-hidden="true" className="text-xl leading-none">📄</span>
                   <div className="min-w-0">
                     <h3 className="font-black text-white text-sm">{apostila.titulo}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">{apostila.detalhe} · PDF</p>
+                    {apostila.autor && <p className="text-xs text-slate-500 mt-0.5">{apostila.autor}</p>}
+                    {apostila.descricao && (
+                      <p className="text-sm leading-relaxed text-slate-300 mt-2 whitespace-pre-line">{apostila.descricao}</p>
+                    )}
                   </div>
                 </div>
+                {url && (
                 <div className="flex gap-2 mt-3">
                   <a
-                    href={apostila.arquivo}
+                    href={url}
                     target="_blank"
                     rel="noreferrer"
                     className="flex-1 inline-flex items-center justify-center min-h-12 bg-indigo-600 px-4 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-white transition-all duration-200 hover:bg-indigo-500"
@@ -232,17 +284,20 @@ export default function Conhecimento() {
                     Ler
                   </a>
                   <a
-                    href={apostila.arquivo}
+                    href={url}
                     download
                     className="flex-1 inline-flex items-center justify-center min-h-12 bg-white/5 border border-white/10 px-4 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-200 transition-all duration-200 hover:bg-white/10"
                   >
                     Baixar
                   </a>
                 </div>
+                )}
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
+        )}
 
         <section id="glossario" className="space-y-3 scroll-mt-28">
           <TituloSecao>Glossário</TituloSecao>

@@ -13,6 +13,7 @@ import FormularioPonto from "@/components/admin/FormularioPonto";
 import GerenciarSugestoes from "@/components/admin/GerenciarSugestoes";
 import ListaExtras from "@/components/admin/ListaExtras";
 import UsuariosEAcessos from "@/components/admin/UsuariosEAcessos";
+import ConhecimentoAdmin from "@/components/admin/ConhecimentoAdmin";
 import type { PontoEditavel } from "@/lib/tipos"; 
 
 export default function AdminPage() {
@@ -135,6 +136,8 @@ export default function AdminPage() {
           {abaAtiva === "extras" && <ListaExtras />}
           
           {abaAtiva === "usuarios" && <UsuariosEAcessos />}
+          
+          {abaAtiva === "conhecimento" && <ConhecimentoAdmin />}
 
           {/* FORMULÁRIO DE CADASTRO (NOVO) */}
           {abaAtiva === "novo" && (
