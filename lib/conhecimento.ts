@@ -1,10 +1,12 @@
 // Conteúdo base da Área de Conhecimento (/conhecimento).
-// Fundamentos, linhas, toques e glossário ficam em código por enquanto.
-// Apostilas, livros e informações novas vêm da tabela
-// public.conhecimento_itens, cadastrados pelo painel admin.
-// RASCUNHO: os textos abaixo são genéricos e respeitosos, sem fundamento
-// fechado de nenhuma casa. O Welingson revisa e ajusta o fundamento
-// antes de publicar para valer. Editar aqui muda a página.
+// Fundamentos, toques e glossário são editáveis no painel admin, aba
+// Conhecimento, como itens tipo informacao com seção Fundamentos, Toques
+// ou Glossário em public.conhecimento_itens (seed em
+// supabase/migrations/20261224102100_conhecimento_textos.sql).
+// Os textos abaixo são só a reserva: valem quando a seção ainda não tem
+// itens no banco, para a página nunca ficar vazia.
+// RASCUNHO: textos genéricos e respeitosos, sem fundamento fechado de
+// nenhuma casa. O Welingson revisa e ajusta pelo painel.
 
 export interface TextoConhecimento {
   titulo: string;

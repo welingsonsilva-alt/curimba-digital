@@ -348,14 +348,28 @@ export default function ConhecimentoAdmin() {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="conh-secao" className={classeRotulo}>Seção (opcional)</label>
+            <label htmlFor="conh-secao" className={classeRotulo}>Seção</label>
             <input
               id="conh-secao"
               className={classeCampo}
               value={form.secao}
               onChange={(e) => setForm((f) => ({ ...f, secao: e.target.value }))}
               placeholder="Ex.: Fundamentos"
+              list="conh-secoes"
             />
+            <datalist id="conh-secoes">
+              <option value="Fundamentos" />
+              <option value="Toques" />
+              <option value="Glossário" />
+            </datalist>
+            {form.tipo === "informacao" && (
+              <p className="text-xs text-slate-500 mt-2">
+                Escolha Fundamentos, Toques ou Glossário para o texto entrar
+                naquela parte da página. É aqui que você edita os textos
+                dessas seções: filtre por Informação abaixo, toque em Editar
+                no texto e salve.
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="conh-ordem" className={classeRotulo}>Ordem</label>
@@ -414,7 +428,7 @@ export default function ConhecimentoAdmin() {
                   : "bg-white/5 border border-white/10 text-slate-400 hover:text-white"
               }`}
             >
-              {opcao === "todos" ? `Todos (${itens.length})` : `${ROTULOS[opcao]}s (${itens.filter((i) => i.tipo === opcao).length})`}
+              {opcao === "todos" ? `Todos (${itens.length})` : `${{ apostila: "Apostilas", livro: "Livros", informacao: "Informações" }[opcao]} (${itens.filter((i) => i.tipo === opcao).length})`}
             </button>
           ))}
         </div>

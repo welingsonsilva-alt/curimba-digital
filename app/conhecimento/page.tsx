@@ -45,6 +45,31 @@ export default async function Conhecimento() {
   const livros = itens.filter((i) => i.tipo === "livro");
   const apostilas = itens.filter((i) => i.tipo === "apostila");
   const informacoes = itens.filter((i) => i.tipo === "informacao");
+  // Textos editáveis no painel: seção Fundamentos, Toques ou Glossário.
+  // Sem itens da seção no banco, valem os textos estáticos de reserva.
+  const porSecao = (secao: string) =>
+    informacoes.filter((i) => (i.secao ?? "").trim() === secao);
+  const fundamentosBanco = porSecao("Fundamentos");
+  const toquesBanco = porSecao("Toques");
+  const glossarioBanco = porSecao("Glossário");
+  const outrasInformacoes = informacoes.filter(
+    (i) => !["Fundamentos", "Toques", "Glossário"].includes((i.secao ?? "").trim())
+  );
+  const fundamentos =
+    fundamentosBanco.length > 0
+      ? fundamentosBanco.map((i) => ({
+          titulo: i.titulo,
+          paragrafos: (i.descricao ?? "").split(/\n\s*\n/).filter(Boolean),
+        }))
+      : FUNDAMENTOS;
+  const toques =
+    toquesBanco.length > 0
+      ? toquesBanco.map((i) => ({ nome: i.titulo, descricao: i.descricao ?? "" }))
+      : TOQUES;
+  const glossario =
+    glossarioBanco.length > 0
+      ? glossarioBanco.map((i) => ({ termo: i.titulo, explicacao: i.descricao ?? "" }))
+      : GLOSSARIO;
 
   const secoes = [
     { href: "#fundamentos", rotulo: "Fundamentos" },
@@ -111,7 +136,7 @@ export default async function Conhecimento() {
         <section id="fundamentos" className="space-y-3 scroll-mt-28">
           <TituloSecao>Fundamentos da curimba</TituloSecao>
           <div className="grid gap-3">
-            {FUNDAMENTOS.map((texto) => (
+            {fundamentos.map((texto) => (
               <article
                 key={texto.titulo}
                 className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-amber-500/70 rounded-2xl p-4 md:p-5"
@@ -124,7 +149,7 @@ export default async function Conhecimento() {
                 ))}
               </article>
             ))}
-            {informacoes.map((info) => (
+            {outrasInformacoes.map((info) => (
               <article
                 key={info.id}
                 className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-indigo-500/70 rounded-2xl p-4 md:p-5"
@@ -188,7 +213,7 @@ export default async function Conhecimento() {
             mapa inicial, em revisão.
           </p>
           <div className="grid gap-2">
-            {TOQUES.map((toque) => (
+            {toques.map((toque) => (
               <article
                 key={toque.nome}
                 className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 flex gap-3"
@@ -306,7 +331,7 @@ export default async function Conhecimento() {
             revisão de fundamento.
           </p>
           <dl className="grid sm:grid-cols-2 gap-2">
-            {GLOSSARIO.map((item) => (
+            {glossario.map((item) => (
               <div key={item.termo} className="bg-white/[0.02] border border-white/5 rounded-2xl p-4">
                 <dt className="font-black text-amber-300 text-sm">{item.termo}</dt>
                 <dd className="text-sm leading-relaxed text-slate-300 mt-1">{item.explicacao}</dd>
