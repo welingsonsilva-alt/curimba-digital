@@ -57,7 +57,7 @@ export default function AcoesPonto({ titulo, letra, slug, linha }: AcoesPontoPro
     <div className="flex flex-wrap justify-center gap-3">
       <button
         onClick={copiarLetra}
-        className="bg-white/5 border border-white/10 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-200"
+        className="bg-white/5 border border-white/10 inline-flex items-center justify-center min-h-12 md:min-h-0 px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest text-slate-200"
       >
         {copiado ? "Letra copiada" : "Copiar letra"}
       </button>
@@ -65,13 +65,13 @@ export default function AcoesPonto({ titulo, letra, slug, linha }: AcoesPontoPro
         <>
           <button
             onClick={() => setFavorito(alternarFavorito(slug).includes(slug))}
-            className={`px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border ${favorito ? "bg-amber-500/20 border-amber-500/40 text-amber-300" : "bg-white/5 border-white/10 text-slate-200"}`}
+            className={`inline-flex items-center justify-center min-h-12 md:min-h-0 px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest border ${favorito ? "bg-amber-500/20 border-amber-500/40 text-amber-300" : "bg-white/5 border-white/10 text-slate-200"}`}
           >
             {favorito ? "★ Favorito" : "☆ Favoritar"}
           </button>
           <button
             onClick={() => setNaLista(alternarListaGira(slug).includes(slug))}
-            className={`px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest border ${naLista ? "bg-emerald-600 border-emerald-600 text-white" : "bg-white/5 border-white/10 text-slate-200"}`}
+            className={`inline-flex items-center justify-center min-h-12 md:min-h-0 px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest border ${naLista ? "bg-emerald-600 border-emerald-600 text-white" : "bg-white/5 border-white/10 text-slate-200"}`}
           >
             {naLista ? "Na lista da gira ✓" : "+ Lista da gira"}
           </button>
@@ -81,13 +81,13 @@ export default function AcoesPonto({ titulo, letra, slug, linha }: AcoesPontoPro
         href={linkWhatsApp(titulo, linha, slug)}
         target="_blank"
         rel="noreferrer"
-        className="bg-[#25D366] px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-black"
+        className="bg-[#25D366] inline-flex items-center justify-center min-h-12 md:min-h-0 px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest text-black"
       >
         WhatsApp
       </a>
       <button
         onClick={compartilhar}
-        className="bg-indigo-600 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-white"
+        className="bg-indigo-600 inline-flex items-center justify-center min-h-12 md:min-h-0 px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest text-white"
       >
         {linkCopiado ? "Link copiado" : "Compartilhar"}
       </button>

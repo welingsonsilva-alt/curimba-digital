@@ -62,22 +62,22 @@ export default async function PontoPage({
   if (!ponto) notFound();
 
   return (
-    <main className="min-h-screen bg-[#020617] text-slate-200 font-sans px-4 py-8">
+    <main className="min-h-screen bg-[#020617] text-slate-200 font-sans px-3 md:px-4 py-5 md:py-8 pb-28 md:pb-8">
       <div className="max-w-2xl mx-auto">
         <Link
           href="/"
-          className="text-[10px] font-black uppercase tracking-widest text-indigo-400"
+          className="inline-flex items-center min-h-11 text-[11px] md:text-[10px] font-black uppercase tracking-widest text-indigo-400"
         >
           ← Biblioteca de pontos
         </Link>
 
-        <header className="text-center mt-10 mb-8">
+        <header className="text-center mt-4 md:mt-10 mb-8">
           <span className="text-indigo-500 text-[10px] font-black uppercase tracking-[0.3em] block mb-2">
             {ponto.linha}
           </span>
           <h1
             translate="no"
-            className="notranslate text-3xl md:text-4xl font-black italic uppercase tracking-tighter text-white"
+            className="notranslate text-2xl md:text-4xl font-black italic uppercase tracking-tighter text-white"
           >
             {ponto.titulo}
           </h1>
@@ -92,7 +92,7 @@ export default async function PontoPage({
               href={ponto.link_youtube}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-red-600 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-white"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center min-h-12 bg-red-600 px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest text-white"
             >
               Ouvir no YouTube
             </a>
@@ -102,7 +102,7 @@ export default async function PontoPage({
               href={urlSpotifyNaPlaylist(ponto.link_spotify) || ponto.link_spotify}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-[#1DB954] px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-white"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center min-h-12 bg-[#1DB954] px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest text-white"
             >
               Ouvir no Spotify
             </a>
@@ -120,7 +120,7 @@ export default async function PontoPage({
 
         <pre
           translate="no"
-          className="notranslate whitespace-pre-wrap text-center font-serif text-xl italic leading-relaxed text-slate-100 bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 md:p-12"
+          className="notranslate whitespace-pre-wrap text-center font-serif text-lg md:text-xl italic leading-relaxed text-slate-100 bg-white/[0.02] border border-white/5 rounded-[2rem] p-5 md:p-12"
         >
           {ponto.letra}
         </pre>

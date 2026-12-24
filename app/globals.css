@@ -41,3 +41,11 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+/* Fileiras deslizantes do celular sem barra de rolagem visível */
+.sem-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.sem-scrollbar::-webkit-scrollbar {
+  display: none;
+}
