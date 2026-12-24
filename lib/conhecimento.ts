@@ -144,6 +144,7 @@ export interface ConhecimentoItem {
   descricao: string | null;
   link_url: string | null;
   arquivo_path: string | null;
+  imagem_url: string | null;
   secao: string | null;
   ordem: number;
   publicado: boolean;

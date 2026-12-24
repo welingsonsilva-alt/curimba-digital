@@ -60,8 +60,9 @@ export default async function Conhecimento() {
       ? fundamentosBanco.map((i) => ({
           titulo: i.titulo,
           paragrafos: (i.descricao ?? "").split(/\n\s*\n/).filter(Boolean),
+          imagem_url: i.imagem_url,
         }))
-      : FUNDAMENTOS;
+      : FUNDAMENTOS.map((f) => ({ ...f, imagem_url: null as string | null }));
   const toques =
     toquesBanco.length > 0
       ? toquesBanco.map((i) => ({ nome: i.titulo, descricao: i.descricao ?? "" }))
@@ -141,6 +142,15 @@ export default async function Conhecimento() {
                 key={texto.titulo}
                 className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-amber-500/70 rounded-2xl p-4 md:p-5"
               >
+                {texto.imagem_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={texto.imagem_url}
+                    alt={`Imagem de ${texto.titulo}`}
+                    loading="lazy"
+                    className="w-full max-h-64 object-cover rounded-xl mb-3 border border-white/10"
+                  />
+                )}
                 <h3 className="font-black text-white text-base mb-2">{texto.titulo}</h3>
                 {texto.paragrafos.map((paragrafo) => (
                   <p key={paragrafo.slice(0, 32)} className="text-sm leading-relaxed text-slate-300 mb-2 last:mb-0">
@@ -154,6 +164,15 @@ export default async function Conhecimento() {
                 key={info.id}
                 className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-indigo-500/70 rounded-2xl p-4 md:p-5"
               >
+                {info.imagem_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={info.imagem_url}
+                    alt={`Imagem de ${info.titulo}`}
+                    loading="lazy"
+                    className="w-full max-h-64 object-cover rounded-xl mb-3 border border-white/10"
+                  />
+                )}
                 <h3 className="font-black text-white text-base mb-2">{info.titulo}</h3>
                 {info.secao && (
                   <p className="text-[10px] font-black uppercase tracking-widest text-indigo-300 mb-2">{info.secao}</p>
@@ -237,12 +256,26 @@ export default async function Conhecimento() {
                 key={livro.id}
                 className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-amber-500/70 rounded-2xl p-4 md:p-5"
               >
-                <p aria-hidden="true" className="text-2xl mb-2">📖</p>
-                <h3 className="font-black text-white text-base leading-snug">{livro.titulo}</h3>
-                {livro.autor && <p className="text-xs text-slate-400 mt-1">{livro.autor}</p>}
-                {livro.descricao && (
-                  <p className="text-sm leading-relaxed text-slate-300 mt-3 whitespace-pre-line">{livro.descricao}</p>
-                )}
+                <div className="flex gap-4">
+                  {livro.imagem_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={livro.imagem_url}
+                      alt={`Capa do livro ${livro.titulo}`}
+                      loading="lazy"
+                      className="w-24 sm:w-32 shrink-0 aspect-[2/3] object-cover rounded-lg border border-white/10 shadow-lg shadow-black/40"
+                    />
+                  ) : (
+                    <p aria-hidden="true" className="text-2xl shrink-0">📖</p>
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="font-black text-white text-base leading-snug">{livro.titulo}</h3>
+                    {livro.autor && <p className="text-xs text-slate-400 mt-1">{livro.autor}</p>}
+                    {livro.descricao && (
+                      <p className="text-sm leading-relaxed text-slate-300 mt-3 whitespace-pre-line">{livro.descricao}</p>
+                    )}
+                  </div>
+                </div>
                 {livro.link_url ? (
                   <a
                     href={livro.link_url}
@@ -289,7 +322,17 @@ export default async function Conhecimento() {
                 className="bg-white/[0.02] border border-white/5 rounded-2xl p-4"
               >
                 <div className="flex items-start gap-3">
-                  <span aria-hidden="true" className="text-xl leading-none">📄</span>
+                  {apostila.imagem_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={apostila.imagem_url}
+                      alt={`Capa de ${apostila.titulo}`}
+                      loading="lazy"
+                      className="w-16 sm:w-20 shrink-0 aspect-[2/3] object-cover rounded-lg border border-white/10"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="text-xl leading-none">📄</span>
+                  )}
                   <div className="min-w-0">
                     <h3 className="font-black text-white text-sm">{apostila.titulo}</h3>
                     {apostila.autor && <p className="text-xs text-slate-500 mt-0.5">{apostila.autor}</p>}
