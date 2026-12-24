@@ -1,0 +1,272 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { corDaLinha } from "@/lib/cores";
+import {
+  APOSTILAS,
+  FUNDAMENTOS,
+  GLOSSARIO,
+  LINHAS_CONHECIMENTO,
+  TOQUES,
+} from "@/lib/conhecimento";
+import { LIVROS_INDICADOS } from "@/lib/livros";
+
+export const metadata: Metadata = {
+  title: "Área de Conhecimento | Curimba Digital",
+  description:
+    "Fundamentos da curimba, orixás e entidades, toques e ritmos, livros indicados, apostilas de estudo e glossário.",
+};
+
+const SECOES = [
+  { href: "#fundamentos", rotulo: "Fundamentos" },
+  { href: "#linhas", rotulo: "Orixás e entidades" },
+  { href: "#toques", rotulo: "Toques e ritmos" },
+  { href: "#livros", rotulo: "Livros indicados" },
+  { href: "#apostilas", rotulo: "Apostilas" },
+  { href: "#glossario", rotulo: "Glossário" },
+];
+
+function TituloSecao({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="text-lg md:text-xl font-black uppercase italic tracking-tight text-white">
+      <span className="text-amber-400">◆</span> {children}
+    </h2>
+  );
+}
+
+export default function Conhecimento() {
+  return (
+    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans pb-28 md:pb-12">
+      <header className="sticky top-0 z-[80] bg-[#020617]/95 backdrop-blur-xl border-b border-white/5 px-3 py-3 md:px-6 md:py-6">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" className="w-10 h-10 md:w-14 md:h-14 object-contain shrink-0" alt="Logo" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-400 leading-none mb-1">
+                Curimba Digital
+              </p>
+              <h1 className="text-xl md:text-2xl font-black uppercase italic tracking-tighter leading-none bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 bg-clip-text text-transparent">
+                Conhecimento
+              </h1>
+            </div>
+          </div>
+          <Link
+            href="/"
+            className="shrink-0 inline-flex items-center min-h-11 bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[10px] font-black uppercase text-slate-300 transition-all duration-200 hover:bg-white/10 hover:text-white"
+          >
+            📚 Biblioteca
+          </Link>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-3 md:px-4 mt-4 md:mt-6 space-y-10">
+        <div className="space-y-4">
+          <p className="text-sm md:text-base leading-relaxed text-slate-300">
+            Um espaço para estudar a curimba com calma: fundamentos, linhas de
+            trabalho, toques, livros e apostilas. Tudo simples, para quem está
+            começando e para quem já toca e quer revisar.
+          </p>
+          <p className="text-xs leading-relaxed text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-4 py-3">
+            <strong>Textos em rascunho.</strong> Esta área ainda está em
+            revisão de fundamento. Nada aqui substitui o ensinamento da sua
+            casa e dos seus mais velhos: cada terreiro tem o seu fundamento, e
+            é ele que deve ser seguido.
+          </p>
+          <nav
+            aria-label="Seções do conhecimento"
+            className="sem-scrollbar flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible -mx-3 px-3 md:mx-0 md:px-0 pb-1 md:pb-0"
+          >
+            {SECOES.map((secao) => (
+              <a
+                key={secao.href}
+                href={secao.href}
+                className="shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-4 md:px-3 py-1.5 rounded-full border bg-white/[0.04] border-white/10 text-slate-300 text-[11px] md:text-[10px] font-black uppercase tracking-widest transition-all duration-200 hover:bg-white/10 hover:text-white"
+              >
+                {secao.rotulo}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <section id="fundamentos" className="space-y-3 scroll-mt-28">
+          <TituloSecao>Fundamentos da curimba</TituloSecao>
+          <div className="grid gap-3">
+            {FUNDAMENTOS.map((texto) => (
+              <article
+                key={texto.titulo}
+                className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-amber-500/70 rounded-2xl p-4 md:p-5"
+              >
+                <h3 className="font-black text-white text-base mb-2">{texto.titulo}</h3>
+                {texto.paragrafos.map((paragrafo) => (
+                  <p key={paragrafo.slice(0, 32)} className="text-sm leading-relaxed text-slate-300 mb-2 last:mb-0">
+                    {paragrafo}
+                  </p>
+                ))}
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="linhas" className="space-y-3 scroll-mt-28">
+          <TituloSecao>Orixás e entidades</TituloSecao>
+          <p className="text-sm leading-relaxed text-slate-400">
+            As linhas que já estão na biblioteca. Toque em uma linha para abrir
+            a biblioteca e escolher a pasta dela no topo.
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {LINHAS_CONHECIMENTO.map((linha) => (
+              <Link
+                key={linha}
+                href="/"
+                style={{ borderLeft: `3px solid ${corDaLinha(linha)}` }}
+                className="flex items-center gap-2 min-h-12 bg-white/[0.02] border border-white/5 rounded-2xl px-3 py-3 transition-all duration-200 hover:bg-white/[0.05]"
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: corDaLinha(linha) }}
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                />
+                <span className="text-sm font-bold text-slate-100 leading-tight">{linha}</span>
+                <span aria-hidden="true" className="ml-auto text-slate-500 text-sm">›</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section id="toques" className="space-y-3 scroll-mt-28">
+          <TituloSecao>Toques e ritmos</TituloSecao>
+          <p className="text-sm leading-relaxed text-slate-400">
+            Os toques mais conhecidos, em resumo. O nome e o jeito de tocar
+            cada um variam conforme a casa, então trate esta parte como um
+            mapa inicial, em revisão.
+          </p>
+          <div className="grid gap-2">
+            {TOQUES.map((toque) => (
+              <article
+                key={toque.nome}
+                className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 flex gap-3"
+              >
+                <span aria-hidden="true" className="text-xl leading-none">🪘</span>
+                <div>
+                  <h3 className="font-black text-amber-300 text-sm uppercase tracking-wide">{toque.nome}</h3>
+                  <p className="text-sm leading-relaxed text-slate-300 mt-1">{toque.descricao}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="livros" className="space-y-3 scroll-mt-28">
+          <TituloSecao>Livros indicados</TituloSecao>
+          <div className="grid gap-3">
+            {LIVROS_INDICADOS.map((livro) => (
+              <article
+                key={livro.titulo}
+                className="bg-white/[0.02] border border-white/5 border-l-[3px] border-l-amber-500/70 rounded-2xl p-4 md:p-5"
+              >
+                <p aria-hidden="true" className="text-2xl mb-2">📖</p>
+                <h3 className="font-black text-white text-base leading-snug">{livro.titulo}</h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  {livro.autor} · Editora {livro.editora} · {livro.detalhe}
+                </p>
+                <p className="text-sm leading-relaxed text-slate-300 mt-3">{livro.resumo}</p>
+                {livro.linkAfiliado ? (
+                  <a
+                    href={livro.linkAfiliado}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    className="mt-4 inline-flex items-center justify-center min-h-12 w-full sm:w-auto bg-amber-500 px-5 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-black transition-all duration-200 hover:bg-amber-400"
+                  >
+                    Comprar o livro
+                  </a>
+                ) : (
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex items-center justify-center min-h-12 w-full sm:w-auto bg-white/5 border border-white/10 px-5 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 cursor-not-allowed"
+                    >
+                      Comprar o livro
+                    </button>
+                    <p className="text-[11px] text-slate-500 mt-2">Link de compra em breve.</p>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Transparência: quando o botão de compra estiver ativo, ele usa um
+            link de afiliado. Comprando por ele, o Curimba Digital pode ganhar
+            uma comissão, sem nenhum custo extra para você. Os livros são de
+            suas editoras, com direitos reservados, por isso não hospedamos o
+            PDF deles aqui.
+          </p>
+        </section>
+
+        <section id="apostilas" className="space-y-3 scroll-mt-28">
+          <TituloSecao>Apostilas e materiais de estudo</TituloSecao>
+          <p className="text-sm leading-relaxed text-slate-400">
+            As apostilas de pontos que ajudaram a montar a biblioteca, para
+            ler e estudar no celular ou no computador.
+          </p>
+          <div className="grid gap-2">
+            {APOSTILAS.map((apostila) => (
+              <article
+                key={apostila.arquivo}
+                className="bg-white/[0.02] border border-white/5 rounded-2xl p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <span aria-hidden="true" className="text-xl leading-none">📄</span>
+                  <div className="min-w-0">
+                    <h3 className="font-black text-white text-sm">{apostila.titulo}</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">{apostila.detalhe} · PDF</p>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-3">
+                  <a
+                    href={apostila.arquivo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 inline-flex items-center justify-center min-h-12 bg-indigo-600 px-4 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-white transition-all duration-200 hover:bg-indigo-500"
+                  >
+                    Ler
+                  </a>
+                  <a
+                    href={apostila.arquivo}
+                    download
+                    className="flex-1 inline-flex items-center justify-center min-h-12 bg-white/5 border border-white/10 px-4 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-200 transition-all duration-200 hover:bg-white/10"
+                  >
+                    Baixar
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="glossario" className="space-y-3 scroll-mt-28">
+          <TituloSecao>Glossário</TituloSecao>
+          <p className="text-sm leading-relaxed text-slate-400">
+            Palavras que aparecem na gira, explicadas em uma linha. Também em
+            revisão de fundamento.
+          </p>
+          <dl className="grid sm:grid-cols-2 gap-2">
+            {GLOSSARIO.map((item) => (
+              <div key={item.termo} className="bg-white/[0.02] border border-white/5 rounded-2xl p-4">
+                <dt className="font-black text-amber-300 text-sm">{item.termo}</dt>
+                <dd className="text-sm leading-relaxed text-slate-300 mt-1">{item.explicacao}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <footer className="text-center pt-2 pb-4">
+          <p className="text-xs text-slate-500">Saravá! Estude com calma e respeito. 🕯️</p>
+          <Link href="/" className="inline-block mt-3 text-[11px] font-black uppercase tracking-widest text-amber-400">
+            Voltar para a biblioteca
+          </Link>
+        </footer>
+      </main>
+    </div>
+  );
+}

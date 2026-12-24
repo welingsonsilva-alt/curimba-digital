@@ -31,6 +31,12 @@ export default function MenuInferior() {
 
   const itens = [
     { href: "/", rotulo: "Biblioteca", icone: "📚", ativo: caminho === "/" },
+    {
+      href: "/conhecimento",
+      rotulo: "Conhecimento",
+      icone: "🪘",
+      ativo: caminho.startsWith("/conhecimento"),
+    },
     { href: "/gira?fonte=lista", rotulo: "Modo Gira", icone: "🕯️", ativo: false },
     { href: "/playlist?fonte=lista", rotulo: "Playlist", icone: "♫", ativo: caminho.startsWith("/playlist") },
     {
@@ -46,20 +52,20 @@ export default function MenuInferior() {
       aria-label="Menu principal"
       className="md:hidden fixed bottom-0 inset-x-0 z-[70] bg-[#020617]/95 backdrop-blur-xl border-t border-white/10 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {itens.map((item) => (
           <a
             key={item.rotulo}
             href={item.href}
             aria-current={item.ativo ? "page" : undefined}
-            className={`flex flex-col items-center justify-center gap-0.5 min-h-16 py-2 text-[10px] font-black uppercase tracking-widest ${
+            className={`flex flex-col items-center justify-center gap-0.5 min-h-16 px-0.5 py-2 text-center text-[8px] min-[380px]:text-[9px] font-black uppercase tracking-normal leading-tight ${
               item.ativo ? "text-amber-400" : "text-slate-400"
             }`}
           >
-            <span className="text-xl leading-none" aria-hidden="true">
+            <span className="text-lg min-[380px]:text-xl leading-none" aria-hidden="true">
               {item.icone}
             </span>
-            {item.rotulo}
+            <span className="max-w-full truncate">{item.rotulo}</span>
           </a>
         ))}
       </div>
