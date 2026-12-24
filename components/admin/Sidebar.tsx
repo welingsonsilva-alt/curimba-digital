@@ -23,6 +23,7 @@ export default function Sidebar({ abaAtiva, setAbaAtiva, notificacoes }: Sidebar
     { id: "sugestoes", label: "Novas Sugestões", icon: "✨", badge: notificacoes },
     { id: "extras", label: "Sugestões Extras", icon: "📩" },
     { id: "usuarios", label: "Usuários e Acessos", icon: "👥" },
+    { id: "conhecimento", label: "Conhecimento", icon: "🕯️" },
   ];
 
   return (

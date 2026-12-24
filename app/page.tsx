@@ -265,6 +265,7 @@ export default function Home() {
                 ) : (
                   <a href="/conta" className="inline-flex items-center min-h-11 bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[10px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Entrar</a>
                 )}
+                <a href="/conhecimento" className="hidden md:inline-flex items-center min-h-11 bg-amber-500/10 border border-amber-500/30 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-amber-300 transition-all duration-200 hover:scale-105 hover:bg-amber-500/20">🪘 Conhecimento</a>
                 <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="hidden md:inline-flex items-center min-h-11 bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
                 <button onClick={async () => {
                   const { data: { session } } = await supabase.auth.getSession();
