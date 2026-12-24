@@ -114,23 +114,26 @@ export interface Apostila {
   arquivo: string;
 }
 
-// Arquivos em public/apostilas/. São as apostilas de pontos que já
-// alimentaram a biblioteca, para estudo.
+// Apostilas hospedadas no Supabase Storage (bucket público "apostilas").
+// São as apostilas de pontos que já alimentaram a biblioteca, para estudo.
 export const APOSTILAS: Apostila[] = [
   {
     titulo: "Apostila de pontos 1",
     detalhe: "186 páginas · 1,3 MB",
-    arquivo: "/apostilas/apostila-pontos-1.pdf",
+    arquivo:
+      "https://qsgpkqmlgpnawkceciki.supabase.co/storage/v1/object/public/apostilas/apostila-pontos-1.pdf",
   },
   {
     titulo: "Apostila de pontos 2",
     detalhe: "72 páginas · 2,4 MB",
-    arquivo: "/apostilas/apostila-pontos-2.pdf",
+    arquivo:
+      "https://qsgpkqmlgpnawkceciki.supabase.co/storage/v1/object/public/apostilas/apostila-pontos-2.pdf",
   },
   {
     titulo: "Apostila de pontos 3",
     detalhe: "50 páginas · 4,1 MB",
-    arquivo: "/apostilas/apostila-pontos-3.pdf",
+    arquivo:
+      "https://qsgpkqmlgpnawkceciki.supabase.co/storage/v1/object/public/apostilas/apostila-pontos-3.pdf",
   },
 ];
 
