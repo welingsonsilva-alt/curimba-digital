@@ -16,6 +16,12 @@ const ICONES: Record<TipoConhecimento, string> = {
 };
 
 const TAMANHO_MAX_PDF = 10 * 1024 * 1024;
+const TAMANHO_MAX_IMAGEM = 5 * 1024 * 1024;
+const TIPOS_IMAGEM: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 interface Formulario {
   id: string | null;
@@ -25,6 +31,7 @@ interface Formulario {
   descricao: string;
   link_url: string;
   arquivo_path: string | null;
+  imagem_url: string;
   secao: string;
   ordem: string;
   publicado: boolean;
@@ -38,6 +45,7 @@ const FORM_VAZIO: Formulario = {
   descricao: "",
   link_url: "",
   arquivo_path: null,
+  imagem_url: "",
   secao: "",
   ordem: "0",
   publicado: true,
@@ -55,14 +63,27 @@ export default function ConhecimentoAdmin() {
   const [aviso, setAviso] = useState("");
   const [form, setForm] = useState<Formulario>(FORM_VAZIO);
   const [arquivo, setArquivo] = useState<File | null>(null);
+  const [imagem, setImagem] = useState<File | null>(null);
+  const [previaImagem, setPreviaImagem] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [filtro, setFiltro] = useState<"todos" | TipoConhecimento>("todos");
   const inputArquivo = useRef<HTMLInputElement>(null);
+  const inputImagem = useRef<HTMLInputElement>(null);
   const topoForm = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     carregar();
   }, []);
+
+  useEffect(() => {
+    if (!imagem) {
+      setPreviaImagem("");
+      return;
+    }
+    const url = URL.createObjectURL(imagem);
+    setPreviaImagem(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imagem]);
 
   async function carregar() {
     const { data, error } = await supabase
@@ -79,7 +100,9 @@ export default function ConhecimentoAdmin() {
   function limparForm() {
     setForm(FORM_VAZIO);
     setArquivo(null);
+    setImagem(null);
     if (inputArquivo.current) inputArquivo.current.value = "";
+    if (inputImagem.current) inputImagem.current.value = "";
   }
 
   function editar(item: ConhecimentoItem) {
@@ -91,12 +114,15 @@ export default function ConhecimentoAdmin() {
       descricao: item.descricao ?? "",
       link_url: item.link_url ?? "",
       arquivo_path: item.arquivo_path,
+      imagem_url: item.imagem_url ?? "",
       secao: item.secao ?? "",
       ordem: String(item.ordem ?? 0),
       publicado: item.publicado,
     });
     setArquivo(null);
+    setImagem(null);
     if (inputArquivo.current) inputArquivo.current.value = "";
+    if (inputImagem.current) inputImagem.current.value = "";
     setErro("");
     setAviso("");
     topoForm.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -112,6 +138,20 @@ export default function ConhecimentoAdmin() {
     if (form.link_url.trim() && !/^https?:\/\//i.test(form.link_url.trim())) {
       setErro("O link precisa começar com https:// . Confira e tente de novo.");
       return;
+    }
+    if (form.imagem_url.trim() && !/^https?:\/\//i.test(form.imagem_url.trim())) {
+      setErro("O endereço da capa precisa começar com https:// . Confira e tente de novo.");
+      return;
+    }
+    if (imagem) {
+      if (!TIPOS_IMAGEM[imagem.type]) {
+        setErro("A capa precisa ser uma imagem JPG, PNG ou WebP.");
+        return;
+      }
+      if (imagem.size > TAMANHO_MAX_IMAGEM) {
+        setErro("Essa imagem passa de 5 MB. Envie uma capa menor.");
+        return;
+      }
     }
     if (arquivo) {
       const ehPdf =
@@ -141,6 +181,19 @@ export default function ConhecimentoAdmin() {
         arquivoPath = nome;
       }
 
+      let imagemUrl = form.imagem_url.trim() || null;
+      if (imagem) {
+        const caminho = `capas/${crypto.randomUUID()}.${TIPOS_IMAGEM[imagem.type]}`;
+        const { error: erroUploadImagem } = await supabase.storage
+          .from("apostilas")
+          .upload(caminho, imagem, { contentType: imagem.type });
+        if (erroUploadImagem) {
+          setErro("Não consegui enviar a capa. Confira sua conexão e tente de novo, o que você digitou continua aqui.");
+          return;
+        }
+        imagemUrl = supabase.storage.from("apostilas").getPublicUrl(caminho).data.publicUrl;
+      }
+
       const dados = {
         tipo: form.tipo,
         titulo: form.titulo.trim(),
@@ -148,6 +201,7 @@ export default function ConhecimentoAdmin() {
         descricao: form.descricao.trim() || null,
         link_url: form.link_url.trim() || null,
         arquivo_path: form.tipo === "apostila" ? arquivoPath : null,
+        imagem_url: imagemUrl,
         secao: form.secao.trim() || null,
         ordem: Number.parseInt(form.ordem, 10) || 0,
         publicado: form.publicado,
@@ -324,6 +378,57 @@ export default function ConhecimentoAdmin() {
         )}
 
         <div>
+          <label htmlFor="conh-imagem" className={classeRotulo}>
+            {form.tipo === "livro" ? "Capa do livro (imagem até 5 MB)" : "Imagem (opcional, até 5 MB)"}
+          </label>
+          <div className="flex items-start gap-4">
+            {(previaImagem || form.imagem_url.trim()) && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={previaImagem || form.imagem_url.trim()}
+                alt="Prévia da capa"
+                className="w-20 shrink-0 aspect-[2/3] object-cover rounded-lg border border-white/10"
+              />
+            )}
+            <div className="flex-1 min-w-0 space-y-3">
+              <input
+                id="conh-imagem"
+                ref={inputImagem}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                onChange={(e) => setImagem(e.target.files?.[0] ?? null)}
+                className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-slate-300 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:text-[11px] file:font-black file:uppercase file:text-white"
+              />
+              <input
+                id="conh-imagem-url"
+                aria-label="Ou cole o endereço da imagem"
+                className={classeCampo}
+                value={form.imagem_url}
+                onChange={(e) => setForm((f) => ({ ...f, imagem_url: e.target.value }))}
+                placeholder="Ou cole o endereço da imagem: https://..."
+                inputMode="url"
+              />
+              {(form.imagem_url.trim() || imagem) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImagem(null);
+                    if (inputImagem.current) inputImagem.current.value = "";
+                    setForm((f) => ({ ...f, imagem_url: "" }));
+                  }}
+                  className="min-h-11 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-black uppercase tracking-widest text-slate-300"
+                >
+                  Tirar a capa
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="text-xs text-slate-500 mt-2">
+            Envie a foto da capa do celular ou cole um endereço de imagem. Sem capa, a ficha mostra só o ícone.
+          </p>
+        </div>
+
+        <div>
           <label htmlFor="conh-link" className={classeRotulo}>
             {form.tipo === "livro"
               ? "Link de venda (seu link de afiliado)"
@@ -445,7 +550,16 @@ export default function ConhecimentoAdmin() {
               item.publicado ? "bg-white/[0.03] border-white/10" : "bg-white/[0.02] border-white/5 opacity-60"
             }`}
           >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-4">
+              {item.imagem_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={item.imagem_url}
+                  alt={`Capa de ${item.titulo}`}
+                  loading="lazy"
+                  className="w-14 shrink-0 aspect-[2/3] object-cover rounded-lg border border-white/10"
+                />
+              )}
               <div className="min-w-0">
                 <p className="text-[9px] font-black uppercase tracking-widest text-indigo-400">
                   {ICONES[item.tipo]} {ROTULOS[item.tipo]}
