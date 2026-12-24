@@ -149,7 +149,7 @@ export default function ContaPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#020617] text-slate-200 px-4 py-8">
+    <main className="min-h-screen bg-[#020617] text-slate-200 px-3 md:px-4 py-6 md:py-8 pb-28 md:pb-8">
       <div className="max-w-md mx-auto">
         <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
           ← Biblioteca

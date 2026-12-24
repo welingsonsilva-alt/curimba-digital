@@ -202,17 +202,17 @@ export default function Home() {
     .sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999) || a.nome.localeCompare(b.nome));
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans pb-10">
+    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans pb-28 md:pb-10">
       
-      <header className="sticky top-0 z-[80] bg-[#020617]/95 backdrop-blur-xl border-b border-white/5 px-4 py-4 md:px-6 md:py-6">
-         <div className="max-w-3xl mx-auto space-y-4">
+      <header className="sticky top-0 z-[80] bg-[#020617]/95 backdrop-blur-xl border-b border-white/5 px-3 py-3 md:px-6 md:py-6">
+         <div className="max-w-3xl mx-auto space-y-3 md:space-y-4">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
-                <img src="/logo.png" className="w-12 h-12 md:w-16 md:h-16 object-contain" alt="Logo" />
+                <img src="/logo.png" className="w-10 h-10 md:w-16 md:h-16 object-contain shrink-0" alt="Logo" />
                 <div>
                   <h1 className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-400 leading-none mb-1">Curimba</h1>
                   <h2 className="text-xl md:text-2xl font-black uppercase italic tracking-tighter leading-none bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 bg-clip-text text-transparent">Digital</h2>
-                <p className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">Biblioteca de pontos de Umbanda</p>
+                <p className="hidden sm:block text-[9px] text-slate-500 uppercase tracking-widest mt-1">Biblioteca de pontos de Umbanda</p>
                 </div>
               </div>
               <div className="flex gap-2 items-center relative">
@@ -220,7 +220,7 @@ export default function Home() {
                   <>
                     <button
                       onClick={() => setMenuAberto((atual) => !atual)}
-                      className="flex items-center gap-2 bg-white/5 border border-white/10 pl-1.5 pr-3 py-1.5 rounded-full transition-all duration-200 hover:scale-105 hover:bg-white/10"
+                      className="flex items-center gap-2 min-h-11 bg-white/5 border border-white/10 pl-1.5 pr-3 py-1.5 rounded-full transition-all duration-200 hover:scale-105 hover:bg-white/10"
                     >
                       <span className="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black uppercase">
                         {usuario.nome.charAt(0)}
@@ -263,27 +263,27 @@ export default function Home() {
                     )}
                   </>
                 ) : (
-                  <a href="/conta" className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Entrar</a>
+                  <a href="/conta" className="inline-flex items-center min-h-11 bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[10px] font-black uppercase text-slate-300 transition-all duration-200 hover:scale-105 hover:bg-white/10 hover:text-white">Entrar</a>
                 )}
-                <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
+                <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="hidden md:inline-flex items-center min-h-11 bg-white/5 border border-white/10 px-3 py-2 rounded-xl text-[9px] font-black uppercase text-slate-400">Melhorias</button>
                 <button onClick={async () => {
                   const { data: { session } } = await supabase.auth.getSession();
                   if (!session) { window.location.href = "/conta"; return; }
                   setErroEnvio(""); setMostrarSugestao(true);
-                }} className="bg-indigo-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20 transition-all duration-200 hover:scale-105 hover:bg-indigo-500">Indicar Ponto +</button>
+                }} className="min-h-11 bg-indigo-600 px-3 md:px-4 py-2 rounded-xl text-[10px] md:text-[9px] font-black uppercase text-white shadow-lg shadow-indigo-600/20 transition-all duration-200 hover:scale-105 hover:bg-indigo-500">Indicar Ponto +</button>
               </div>
             </div>
-            <div className="flex gap-2 h-11">
-               <input placeholder="Procurar ponto ou trecho da letra..." value={busca} onChange={e => setBusca(e.target.value)} className="flex-1 bg-white/[0.04] border border-white/10 px-4 rounded-xl outline-none text-sm focus:border-indigo-500/50" />
+            <div className="flex gap-2 h-12 md:h-11">
+               <input placeholder="Procurar ponto ou trecho da letra..." value={busca} onChange={e => setBusca(e.target.value)} className="flex-1 min-w-0 bg-white/[0.04] border border-white/10 px-4 rounded-2xl md:rounded-xl outline-none text-base md:text-sm focus:border-indigo-500/50" />
             </div>
-            <nav aria-label="Pastas por orixá e entidade" className="flex flex-wrap gap-1.5">
-              <button onClick={() => { setFiltroLinha("TODOS"); setFiltroEntidade("TODAS"); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === "TODOS" ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
-                <span className="text-[10px] font-black uppercase tracking-widest">Todos</span>
+            <nav aria-label="Pastas por orixá e entidade" className="sem-scrollbar flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible -mx-3 px-3 md:mx-0 md:px-0 pb-1 md:pb-0">
+              <button onClick={() => { setFiltroLinha("TODOS"); setFiltroEntidade("TODAS"); setVista("todos"); }} className={`flex shrink-0 items-center gap-1.5 min-h-11 md:min-h-0 px-4 md:px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === "TODOS" ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                <span className="text-[11px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Todos</span>
                 <span className={`text-[9px] font-bold ${filtroLinha === "TODOS" ? "text-indigo-200" : "text-slate-500"}`}>({pontos.length})</span>
               </button>
               {pastas.map(l => (
-                <button key={l.id} onClick={() => { setFiltroLinha(l.nome); setFiltroEntidade("TODAS"); setVista("todos"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === l.nome ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
-                  <span className="text-[10px] font-black uppercase tracking-widest">{l.nome}</span>
+                <button key={l.id} onClick={() => { setFiltroLinha(l.nome); setFiltroEntidade("TODAS"); setVista("todos"); }} className={`flex shrink-0 items-center gap-1.5 min-h-11 md:min-h-0 px-4 md:px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${filtroLinha === l.nome ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30" : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                  <span className="text-[11px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">{l.nome}</span>
                   <span className={`text-[9px] font-bold ${filtroLinha === l.nome ? "text-indigo-200" : "text-slate-500"}`}>({contagemPorLinha.get(l.nome)})</span>
                 </button>
               ))}
@@ -291,32 +291,33 @@ export default function Home() {
             {filtroLinha !== "TODOS" && subpastas.length > 0 && (
               <div className="ml-2 pl-4 border-l-2 border-dashed border-amber-500/50 bg-amber-500/[0.04] rounded-r-2xl py-2 pr-2">
                 <p className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-400/80 mb-1.5">↳ Entidades de {filtroLinha}</p>
-                <nav aria-label="Subpastas por entidade" className="flex flex-wrap gap-1.5">
-                  <button onClick={() => setFiltroEntidade("TODAS")} className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === "TODAS" ? "bg-amber-500 border-amber-400 text-black" : "bg-transparent border-dashed border-amber-500/50 text-amber-200 hover:bg-amber-500/10"}`}>Todas</button>
+                <nav aria-label="Subpastas por entidade" className="sem-scrollbar flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+                  <button onClick={() => setFiltroEntidade("TODAS")} className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-3 md:px-2.5 py-1 rounded-lg border text-[11px] md:text-[10px] font-bold transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === "TODAS" ? "bg-amber-500 border-amber-400 text-black" : "bg-transparent border-dashed border-amber-500/50 text-amber-200 hover:bg-amber-500/10"}`}>Todas</button>
                   {subpastas.map(([nome, qtd]) => (
-                    <button key={nome} onClick={() => setFiltroEntidade(nome)} className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === nome ? "bg-amber-500 border-amber-400 text-black" : "bg-transparent border-dashed border-amber-500/50 text-amber-200 hover:bg-amber-500/10"}`}>{nome} <span className="opacity-60">({qtd})</span></button>
+                    <button key={nome} onClick={() => setFiltroEntidade(nome)} className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-3 md:px-2.5 py-1 rounded-lg border text-[11px] md:text-[10px] font-bold transition-all duration-200 hover:scale-105 cursor-pointer ${filtroEntidade === nome ? "bg-amber-500 border-amber-400 text-black" : "bg-transparent border-dashed border-amber-500/50 text-amber-200 hover:bg-amber-500/10"}`}>{nome} <span className="opacity-60">({qtd})</span></button>
                   ))}
                 </nav>
               </div>
             )}
-            <div className="flex flex-wrap gap-2">
-              <button onClick={() => setVista("todos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
-              <button onClick={() => setVista("favoritos")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
-              <button onClick={() => setVista("lista")} className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
+            <div className="sem-scrollbar flex flex-nowrap md:flex-wrap gap-2 overflow-x-auto md:overflow-visible -mx-3 px-3 md:mx-0 md:px-0 pb-1 md:pb-0">
+              <button onClick={() => setVista("todos")} className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-[10px] md:text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "todos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Todos</button>
+              <button onClick={() => setVista("favoritos")} className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-[10px] md:text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "favoritos" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>★ Favoritos ({favoritos.length})</button>
+              <button onClick={() => setVista("lista")} className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-[10px] md:text-[9px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-125 cursor-pointer ${vista === "lista" ? "bg-indigo-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}>Lista da gira ({listaGira.length})</button>
               {listaGira.length > 0 && (
                 <>
-                  <a href="/gira?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-emerald-600 text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-500 hover:shadow-lg hover:shadow-emerald-600/40">▶ Modo gira</a>
-                  <a href="/playlist?fonte=lista" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-red-600 text-white transition-all duration-200 hover:scale-105 hover:bg-red-500 hover:shadow-lg hover:shadow-red-600/40">♫ Ouvir playlist</a>
+                  <a href="/gira?fonte=lista" className="shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-[10px] md:text-[9px] font-black uppercase bg-emerald-600 text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-500 hover:shadow-lg hover:shadow-emerald-600/40">▶ Modo gira</a>
+                  <a href="/playlist?fonte=lista" className="shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-[10px] md:text-[9px] font-black uppercase bg-red-600 text-white transition-all duration-200 hover:scale-105 hover:bg-red-500 hover:shadow-lg hover:shadow-red-600/40">♫ Ouvir playlist</a>
                 </>
               )}
+              <button onClick={() => { setErroEnvio(""); setMostrarExtra(true); }} className="md:hidden shrink-0 whitespace-nowrap inline-flex items-center min-h-11 px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-white/5 border border-white/10 text-slate-400">Melhorias</button>
               {favoritos.length > 0 && (
-                <a href="/playlist?fonte=favoritos" className="px-4 py-2 rounded-xl text-[9px] font-black uppercase bg-white/5 border border-white/10 text-slate-300">♫ Playlist dos favoritos</a>
+                <a href="/playlist?fonte=favoritos" className="shrink-0 whitespace-nowrap inline-flex items-center min-h-11 md:min-h-0 px-4 py-2 rounded-xl text-[10px] md:text-[9px] font-black uppercase bg-white/5 border border-white/10 text-slate-300">♫ Playlist dos favoritos</a>
               )}
             </div>
          </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 mt-6 grid gap-2">
+      <main className="max-w-3xl mx-auto px-3 md:px-4 mt-4 md:mt-6 grid gap-2">
         {avisoOffline && (
           <p className="text-center text-amber-300 text-xs bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-3">{avisoOffline}</p>
         )}
@@ -327,7 +328,7 @@ export default function Home() {
               const proximos = limparListaGira();
               setListaGira(proximos);
               enviarBiblioteca(favoritos, proximos);
-            }} className="text-red-400 text-[9px] font-black uppercase">Limpar lista</button>
+            }} className="text-red-400 text-[10px] font-black uppercase min-h-11 px-2">Limpar lista</button>
           </div>
         )}
         {carregando && (
@@ -347,27 +348,27 @@ export default function Home() {
           </p>
         )}
         {!carregando && !erroCarregar && filtrados.map(p => (
-          <div key={p.id} style={{ borderLeft: `3px solid ${corDaLinha(p.linha)}` }} className="group bg-white/[0.02] border border-white/5 p-4 rounded-2xl hover:bg-white/[0.04] hover:shadow-lg hover:shadow-black/40 transition-all flex justify-between items-center gap-3">
-            <button onClick={() => setPontoAberto(p)} className="flex-1 text-left min-w-0">
-              <span style={{ color: corDaLinha(p.linha) }} className="text-[8px] font-black uppercase tracking-widest block mb-1">{p.linha}{p.entidade ? ` · ${p.entidade}` : ""}</span>
-              <h3 className="font-bold text-slate-100 text-[15px]">{p.titulo}</h3>
+          <div key={p.id} style={{ borderLeft: `3px solid ${corDaLinha(p.linha)}` }} className="group bg-white/[0.02] border border-white/5 p-3 md:p-4 rounded-2xl hover:bg-white/[0.04] hover:shadow-lg hover:shadow-black/40 transition-all flex justify-between items-center gap-3">
+            <button onClick={() => setPontoAberto(p)} className="flex-1 text-left min-w-0 min-h-11 py-1">
+              <span style={{ color: corDaLinha(p.linha) }} className="text-[9px] md:text-[8px] font-black uppercase tracking-widest block mb-1">{p.linha}{p.entidade ? ` · ${p.entidade}` : ""}</span>
+              <h3 className="font-bold text-slate-100 text-base md:text-[15px] leading-snug">{p.titulo}</h3>
               {termoBusca && trechoDaLetra(p.letra || "", busca) && (
                 <p className="text-slate-400 text-xs italic mt-1">“{trechoDaLetra(p.letra || "", busca)}”</p>
               )}
             </button>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1 md:gap-2 shrink-0">
               {vista === "lista" && (
                 <>
                   <button aria-label="Subir na lista" onClick={() => {
                     const proximos = moverNaListaGira(p.slug || "", -1);
                     setListaGira(proximos);
                     enviarBiblioteca(favoritos, proximos);
-                  }} className="text-slate-400 px-1">↑</button>
+                  }} className="text-slate-300 w-11 h-11 grid place-items-center text-lg">↑</button>
                   <button aria-label="Descer na lista" onClick={() => {
                     const proximos = moverNaListaGira(p.slug || "", 1);
                     setListaGira(proximos);
                     enviarBiblioteca(favoritos, proximos);
-                  }} className="text-slate-400 px-1">↓</button>
+                  }} className="text-slate-300 w-11 h-11 grid place-items-center text-lg">↓</button>
                 </>
               )}
               <button
@@ -377,7 +378,7 @@ export default function Home() {
                   setFavoritos(proximos);
                   enviarBiblioteca(proximos, listaGira);
                 }}
-                className={`text-lg leading-none p-1 rounded-full transition-all duration-200 hover:scale-125 hover:bg-amber-400/10 cursor-pointer ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}`}
+                className={`text-xl md:text-lg leading-none w-11 h-11 md:w-auto md:h-auto grid place-items-center p-1 rounded-full transition-all duration-200 hover:scale-125 hover:bg-amber-400/10 cursor-pointer ${p.slug !== undefined && favoritos.includes(p.slug) ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}`}
               >★</button>
               <button
                 onClick={() => {
@@ -385,12 +386,12 @@ export default function Home() {
                   setListaGira(proximos);
                   enviarBiblioteca(favoritos, proximos);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg text-[8px] font-black uppercase transition-all duration-200 hover:scale-105 hover:brightness-150 cursor-pointer ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
+                className={`min-h-11 md:min-h-0 px-3 md:px-2.5 py-1.5 rounded-lg text-[9px] md:text-[8px] font-black uppercase whitespace-nowrap transition-all duration-200 hover:scale-105 hover:brightness-150 cursor-pointer ${p.slug !== undefined && listaGira.includes(p.slug) ? "bg-emerald-600 text-white" : "bg-white/5 border border-white/10 text-slate-400"}`}
               >{p.slug !== undefined && listaGira.includes(p.slug) ? "Na gira ✓" : "+ Gira"}</button>
-            <div className="flex gap-2.5 items-center">
+            <div className="flex gap-1 md:gap-2.5 items-center">
               {p.audio_path && <span title="Tem áudio gravado" className="text-base">🎙️</span>}
-              {p.link_youtube && <button aria-label="Ouvir no YouTube" title="Ouvir no YouTube" onClick={() => abrirLink(p.link_youtube)} className="p-1.5 rounded-full transition-all duration-200 hover:bg-red-600/20 hover:scale-125 hover:shadow-lg hover:shadow-red-600/30 cursor-pointer"><svg className="w-5 h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg></button>}
-              {p.link_spotify && <button aria-label="Ouvir no Spotify" title="Ouvir no Spotify" onClick={() => abrirLink(urlSpotifyNaPlaylist(p.link_spotify))} className="p-1.5 rounded-full transition-all duration-200 hover:bg-green-500/20 hover:scale-125 hover:shadow-lg hover:shadow-green-500/30 cursor-pointer"><svg className="w-5 h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg></button>}
+              {p.link_youtube && <button aria-label="Ouvir no YouTube" title="Ouvir no YouTube" onClick={() => abrirLink(p.link_youtube)} className="w-11 h-11 md:w-auto md:h-auto grid place-items-center p-1.5 rounded-full transition-all duration-200 hover:bg-red-600/20 hover:scale-125 hover:shadow-lg hover:shadow-red-600/30 cursor-pointer"><svg className="w-6 h-6 md:w-5 md:h-5 text-red-600 fill-current opacity-80" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg></button>}
+              {p.link_spotify && <button aria-label="Ouvir no Spotify" title="Ouvir no Spotify" onClick={() => abrirLink(urlSpotifyNaPlaylist(p.link_spotify))} className="w-11 h-11 md:w-auto md:h-auto grid place-items-center p-1.5 rounded-full transition-all duration-200 hover:bg-green-500/20 hover:scale-125 hover:shadow-lg hover:shadow-green-500/30 cursor-pointer"><svg className="w-6 h-6 md:w-5 md:h-5 text-green-500 fill-current opacity-80" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.508 17.302c-.219.359-.687.474-1.046.255-2.898-1.771-6.547-2.171-10.843-1.187-.412.095-.824-.162-.919-.573-.094-.412.163-.824.573-.919 4.707-1.074 8.745-.614 12.02 1.39.359.22.474.688.255 1.046l-.04.089zm1.47-3.253c-.276.449-.863.593-1.312.317-3.317-2.039-8.373-2.634-12.298-1.442-.505.153-1.036-.133-1.189-.638-.153-.505.133-1.036.638-1.189 4.49-1.362 10.063-.699 13.884 1.649.449.276.593.863.317 1.312l-.04.091zm.126-3.41c-3.98-2.362-10.539-2.578-14.331-1.425-.61.185-1.251-.167-1.436-.777-.185-.61.167-1.251.777-1.436 4.354-1.321 11.583-1.066 16.155 1.646.549.326.73 1.039.404 1.588-.326.549-1.039.73-1.588.404l-.001-.001z"/></svg></button>}
             </div>
             </div>
           </div>
@@ -399,13 +400,13 @@ export default function Home() {
 
       {pontoAberto && (
         <div className="fixed inset-0 z-[100] bg-black/95 flex items-end sm:items-center justify-center sm:p-4">
-          <div className="bg-[#0B1120] border-t sm:border border-white/10 rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-white/5 text-center relative">
-              <button onClick={() => setPontoAberto(null)} className="absolute right-6 top-6 text-slate-500 text-xl">✕</button>
+          <div className="bg-[#0B1120] border-t sm:border border-white/10 rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-lg max-h-[94dvh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="p-5 md:p-6 border-b border-white/5 text-center relative">
+              <button aria-label="Fechar" onClick={() => setPontoAberto(null)} className="absolute right-3 top-3 md:right-6 md:top-6 w-11 h-11 grid place-items-center rounded-full bg-white/5 text-slate-300 text-xl">✕</button>
               <span style={{ color: corDaLinha(pontoAberto.linha) }} className="text-[9px] font-black uppercase tracking-widest mb-1 block">{pontoAberto.linha}{pontoAberto.entidade ? ` · ${pontoAberto.entidade}` : ""}</span>
-              <h2 translate="no" className="notranslate text-lg font-black italic uppercase text-white">{pontoAberto.titulo}</h2>
+              <h2 translate="no" className="notranslate text-lg md:text-lg font-black italic uppercase text-white px-10">{pontoAberto.titulo}</h2>
             </div>
-            <div className="p-8 overflow-y-auto flex-1 text-center bg-slate-950/20">
+            <div className="p-5 md:p-8 overflow-y-auto flex-1 text-center bg-slate-950/20 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:pb-8">
               
               <div className="flex justify-center gap-8 mb-10 mt-2">
                 {pontoAberto.link_youtube && (
@@ -447,15 +448,15 @@ export default function Home() {
               {urlPublicaAudio(pontoAberto.audio_path) && (
                 <audio controls src={urlPublicaAudio(pontoAberto.audio_path) || undefined} className="w-full mb-8" />
               )}
-              <pre translate="no" className="notranslate whitespace-pre-wrap font-serif text-lg italic leading-relaxed text-slate-100 pb-6">
+              <pre translate="no" className="notranslate whitespace-pre-wrap font-serif text-xl md:text-lg italic leading-relaxed text-slate-100 pb-6">
                 {pontoAberto.letra}
               </pre>
               <div className="flex flex-wrap justify-center gap-3 mb-10">
-                <a href={linkWhatsApp(pontoAberto.titulo, pontoAberto.linha, pontoAberto.slug)} target="_blank" rel="noreferrer" className="bg-[#25D366] px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-black">
+                <a href={linkWhatsApp(pontoAberto.titulo, pontoAberto.linha, pontoAberto.slug)} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-12 bg-[#25D366] px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest text-black">
                   Enviar no WhatsApp
                 </a>
                 {pontoAberto.slug && (
-                  <a href={`/ponto/${pontoAberto.slug}`} className="bg-white/5 border border-white/10 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-300">
+                  <a href={`/ponto/${pontoAberto.slug}`} className="inline-flex items-center min-h-12 bg-white/5 border border-white/10 px-5 py-3 rounded-xl text-[11px] md:text-[10px] font-black uppercase tracking-widest text-slate-300">
                     Abrir página do ponto
                   </a>
                 )}

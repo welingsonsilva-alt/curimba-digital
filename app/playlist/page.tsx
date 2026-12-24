@@ -104,7 +104,7 @@ function Playlist() {
     !audioGravado && !embedYoutube ? urlEmbedSpotify(ponto.link_spotify) : null;
 
   return (
-    <main className="min-h-screen bg-[#020617] text-slate-200 px-4 py-6">
+    <main className="min-h-screen bg-[#020617] text-slate-200 px-3 md:px-4 py-6 pb-28 md:pb-6">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
